@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  Button,
-  useForm,
-  useTextForm,
-  useTextInput,
-  useToggle,
-} from "@/components";
+import { useForm, useTextForm, useTextInput, useToggle } from "@/components";
 import { useJusoForm } from "@/app/features";
 import { Biz } from "@/types";
 import { regiValidator } from "@/validators";
+import { useCallback } from "react";
+import { a } from "@/fn";
 
 type Props = {
   user_id: string;
@@ -27,29 +23,78 @@ const BizCreateForm = ({ user_id, payload }: Props) => {
   const Sub = useTextForm();
   const Sub_Modal = useToggle();
 
-  const { Form, isPending, handler } = useForm();
+  const { Form, isPending, handler, SubmitArea } = useForm();
 
+  const onSubmit = useCallback(() => {
+    if (!user_id) return a("Not a User!");
+    if (Name.message) return a("사업장 이름을 확인해주세요.", Name.focus);
+    if (Ceo.message) return a("대표자 성함을 확인해주세요.", Ceo.focus);
+    if (Regi.message) return a(Regi.message, Regi.focus);
+    if (!Address.props.juso || Address.props.juso.rest.length === 0)
+      return a("사업장 주소를 확인해주세요.", Add_Modal.handler);
+    if (Sub.data.length === 0)
+      return a("교습 과목을 입력해주세요.", Sub_Modal.handler);
+    handler(async () => {
+      try {
+        const res = await fetch("/api/biz", {
+          method: "POST",
+          body: JSON.stringify({
+            name: Name.value,
+            ceo: Ceo.value,
+            regi: Regi.value,
+            juso: Address.props.juso,
+            subjects: Sub.data,
+          }),
+        });
+        const data = await res.json();
+        console.log(data);
+      } catch (error) {
+        if (error instanceof Error) {
+          console.log(error.message);
+        }
+      }
+    });
+  }, [handler, Name, Regi, Ceo, Address, Add_Modal, Sub, Sub_Modal, user_id]);
   return (
     <>
       <Form>
-        <Name.Component {...Name.props} />
-        <Ceo.Component {...Ceo.props} />
-        <Regi.Component {...Regi.props} />
-        <Add_Modal.Trigger
-          title="사업장 주소"
-          button={
-            Address.props.juso
-              ? `${Address.props.juso.roadAddr}, ${Address.props.juso.rest}`
-              : "주소 찾기"
-          }
-        />
-        <Sub.Trigger
-          title="교습 과목"
-          button={"추가하기"}
-          handler={Sub_Modal.handler}
-        />
+        <div className="flex flex-col gap-2 md-mobile:flex-row">
+          <div className="flex gap-2">
+            <Name.Component
+              {...Name.props}
+              label={{ children: "사업장 이름" }}
+              messageShown={false}
+            />
+            <Ceo.Component
+              {...Ceo.props}
+              label={{ children: "대표자 성함" }}
+              messageShown={false}
+            />
+          </div>
+          <Regi.Component
+            {...Regi.props}
+            label={{ children: "사업자등록번호" }}
+          />
+        </div>
+        <div className="space-y-2 gap-2 md-mobile:flex">
+          <Add_Modal.Trigger
+            title="사업장 주소"
+            button={
+              Address.props.juso
+                ? `${Address.props.juso.roadAddr}, ${Address.props.juso.rest}`
+                : "주소 찾기"
+            }
+          />
+          <div className="flex-1">
+            <Sub.Trigger
+              title="교습 과목"
+              button={"추가하기"}
+              handler={Sub_Modal.handler}
+            />
+          </div>
+        </div>
+        <SubmitArea onSubmit={onSubmit} />
       </Form>
-      <Sub.Component {...Sub.props} />
       {Add_Modal.toggled && (
         <Add_Modal.Modal>
           <Add_Modal.ModalBase>
@@ -63,7 +108,7 @@ const BizCreateForm = ({ user_id, payload }: Props) => {
       {Sub_Modal.toggled && (
         <Sub_Modal.Modal>
           <Sub_Modal.ModalBase>
-            <Sub.Component {...Sub.props} />
+            <Sub.Component {...Sub.props} onDone={Sub_Modal.handler} />
           </Sub_Modal.ModalBase>
         </Sub_Modal.Modal>
       )}

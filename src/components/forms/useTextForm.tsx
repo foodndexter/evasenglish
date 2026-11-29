@@ -11,8 +11,9 @@ type Props = {
   label?: string;
   data: string[];
   setData: SetFn<string[]>;
+  onDone?: () => void;
 };
-const Component = ({ Text, data, setData }: Props) => {
+const Component = ({ Text, data, setData, onDone }: Props) => {
   const { Form } = useForm();
   const onSubmit = useCallback(() => {
     const value = Text.value;
@@ -66,7 +67,7 @@ const Component = ({ Text, data, setData }: Props) => {
               </li>
             ))}
           </ul>
-          <Button isPrimary type="button">
+          <Button isPrimary type="button" onClick={onDone}>
             완료
           </Button>
         </>
@@ -105,10 +106,19 @@ const useTextForm = () => {
               {button ?? "Add text"}
             </Button>
           ) : (
-            <ul className="border flex-1 flex flex-wrap">
+            <ul className="flex-1 flex flex-wrap">
               {data?.map((text) => (
                 <li key={text}>
-                  <Button isTouchable>{text}</Button>
+                  <Button
+                    isTouchable
+                    isItem
+                    className="border"
+                    onClick={() =>
+                      setData((prev) => prev.filter((item) => item !== text))
+                    }
+                  >
+                    {text}
+                  </Button>
                 </li>
               ))}
             </ul>
