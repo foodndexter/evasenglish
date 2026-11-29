@@ -30,7 +30,7 @@ const useContactForm = () => {
   const props = useMemo(() => ({ Sort, Name, Value }), [Sort, Name, Value]);
 
   const Component = useCallback(() => {
-    return <>Component</>;
+    return <>Component needed</>;
   }, [contacts]);
   return { props, contacts, setContacts, Form };
 };
