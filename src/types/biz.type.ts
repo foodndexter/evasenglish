@@ -17,3 +17,28 @@ export type BizEntity = z.infer<typeof bizEntitySchema>;
 export const bizSchema = bizEntitySchema.omit({ password: true });
 
 export type Biz = z.infer<typeof bizSchema>;
+
+export const bizContactSortSchema = z.enum([
+  "LAND_LINE",
+  "MOBILE",
+  "EMAIL",
+  "SNS",
+]);
+export type BizContact = z.infer<typeof bizContactSortSchema>;
+export const bizContactSorts: BizContact[] = [
+  "LAND_LINE",
+  "MOBILE",
+  "EMAIL",
+  "SNS",
+];
+export const bizContactSchema = z.object({
+  value: z.string(),
+  sort: bizContactSortSchema.or(z.string()),
+  created_at: z.date(),
+  biz_id: z.uuid(),
+});
+
+export const bizContatctPayloadSchema = bizContactSchema.omit({
+  created_at: true,
+  biz_id: true,
+});

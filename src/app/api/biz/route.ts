@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     .insert({ ...payload, user_id })
     .select("*")
     .single();
-  if (error) return Response.json({ message: error.message }, { status: 501 });
+  if (error) return Response.json(error, { status: 501 });
   const [sub, contact] = await Promise.all([
     bizSubjectDB
       .insert(subjects.map((sub: string) => ({ value: sub })))

@@ -1,6 +1,13 @@
 "use client";
 
-import { ReactNode, useCallback, useEffect, useId, useState } from "react";
+import {
+  ComponentProps,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { IoClose } from "react-icons/io5";
 import { twMerge } from "tailwind-merge";
 import Button from "./Button";
@@ -70,7 +77,15 @@ export default function useToggle() {
   );
   const id = useId();
   const Trigger = useCallback(
-    ({ title, button }: { title?: string; button?: ReactNode }) => {
+    ({
+      className,
+      title,
+      button,
+    }: {
+      title?: string;
+      button?: ReactNode;
+      className?: ComponentProps<"button">["className"];
+    }) => {
       return (
         <div className="space-y-1">
           {title && (
@@ -81,7 +96,7 @@ export default function useToggle() {
           <Button
             isTouchable
             onClick={() => setToggled(true)}
-            className="border w-full"
+            className={twMerge("border w-full px-2", className)}
           >
             {button}
           </Button>
