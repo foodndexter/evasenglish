@@ -1,0 +1,14 @@
+import { loginSelectQuery, userDB } from "@/utils/supabase";
+
+export async function GET(req: Request) {
+  const user_id = req.headers.get("x-user-id");
+  if (!user_id)
+    return Response.json({ message: "Not a user" }, { status: 401 });
+
+  const { data, error } = await userDB
+    .select(loginSelectQuery)
+    .eq("id", user_id);
+  if (error) return Response.json({ message: error.message }, { status: 501 });
+
+  return Response.json(data);
+}

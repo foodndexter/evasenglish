@@ -29,20 +29,6 @@ const AppProvider = ({ children }: PropsWithChildren) => {
     };
   }, [handler, init]);
 
-  // useEffect(() =>{
-  //   const fn = async () =>{
-  //     if ( !user )return
-  //     if( user.biz.length === 0 ) return
-
-  //     const res = await fetch(`/api/biz/${}`)
-  //    }
-
-  //   fn()
-  //   return () =>{
-  //     fn()
-  //   }
-  // }, [ user])
-
   return (
     <Suspense fallback={<>Loading...</>}>
       <QueryClientProvider client={new QueryClient()}>
