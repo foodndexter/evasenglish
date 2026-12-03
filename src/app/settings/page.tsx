@@ -1,38 +1,36 @@
-"use client";
+import { BizUser } from "@/types";
+import { loginSelectQuery, userDB } from "@/utils/supabase";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import { headers } from "next/headers";
+import Settings from "./Settings";
+import { redirect } from "next/navigation";
 
-const SettingsPage = () => {
-  // const { biz, patch } = useBizStore();
-  // if (!biz)
+const SettingsPage = async () => {
+  const queryClient = new QueryClient();
+
+  const user_id = (await headers()).get("x-user-id");
+
+  await queryClient.query({
+    queryKey: [user_id, "user"],
+    queryFn: async (): Promise<BizUser> => {
+      const { data, error } = await userDB
+        .select(loginSelectQuery)
+        .eq("id", user_id)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error("Not a user!");
+      return data as BizUser;
+    },
+  });
+  if (!user_id) return redirect("/login");
   return (
-    <div>
-      <h1>No Biz</h1>
-    </div>
-    //   );
-    // return (
-    //   <div>
-    //     <div className="flex gap-2">
-    //       <button
-    //         onClick={async () => {
-    //           const res = await fetch("/api/juso", { method: "PATCH" });
-    //           const data = await res.json();
-    //           console.log(data);
-    //         }}
-    //       >
-    //         {biz.name}
-    //       </button>
-    //       <button>{biz.ceo}</button>
-    //       <p>{new Date(biz.createdAt).toLocaleDateString()}</p>
-    //     </div>
-    //     <div className="flex gap-2">
-    //       <button>{biz.regiNo}</button>
-    //       <ul>
-    //         {biz.subjects.map((subject) => (
-    //           <li key={subject}>{subject}</li>
-    //         ))}
-    //       </ul>
-    //     </div>
-    //     <p>updated {fromNow(biz.updatedAt)} ago</p>
-    //   </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Settings user_id={user_id!} />
+    </HydrationBoundary>
   );
 };
 

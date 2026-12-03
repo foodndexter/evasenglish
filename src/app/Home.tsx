@@ -1,15 +1,17 @@
 "use client";
 
-import { useAuthStore } from "@/zustand";
 import { Button, useSelect } from "../components";
 import { IoBusinessOutline } from "react-icons/io5";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { userQueries } from "@/lib/queries/user";
 
-const Home = () => {
-  const user = useAuthStore((u) => u.user);
+const Home = ({ user_id }: { user_id?: string }) => {
+  const { data, isPending } = useQuery(userQueries.own(user_id));
   const B = useSelect();
   const router = useRouter();
-  if (!user) return null;
+  if (isPending) return <h1>Loading...</h1>;
+  if (!data) return null;
   return (
     <main>
       <header>

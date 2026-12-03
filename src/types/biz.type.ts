@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { userSchema } from "./user.type";
 
 export const bizEntitySchema = z.object({
   id: z.string(),
@@ -24,21 +25,43 @@ export const bizContactSortSchema = z.enum([
   "EMAIL",
   "SNS",
 ]);
-export type BizContact = z.infer<typeof bizContactSortSchema>;
-export const bizContactSorts: BizContact[] = [
-  "LAND_LINE",
+export type BizContactSort = z.infer<typeof bizContactSortSchema>;
+
+export const bizContactSorts: BizContactSort[] = [
   "MOBILE",
+  "LAND_LINE",
   "EMAIL",
   "SNS",
 ];
+export const getKorSort = (payload: BizContactSort) => {
+  switch (payload) {
+    case "EMAIL":
+      return "이메일";
+    case "LAND_LINE":
+      return "일반전화";
+    case "MOBILE":
+      return "휴대전화";
+    case "SNS":
+      return payload;
+  }
+};
 export const bizContactSchema = z.object({
   value: z.string(),
-  sort: bizContactSortSchema.or(z.string()),
+  sort: bizContactSortSchema,
   created_at: z.date(),
   biz_id: z.uuid(),
+  name: z.string().nullable(),
 });
 
 export const bizContatctPayloadSchema = bizContactSchema.omit({
   created_at: true,
   biz_id: true,
 });
+
+export type BizContact = z.infer<typeof bizContactSchema>;
+
+export type BizContactPayload = z.infer<typeof bizContatctPayloadSchema>;
+
+export const bizUserSchema = userSchema.extend({ biz: z.array(bizSchema) });
+
+export type BizUser = z.infer<typeof bizUserSchema>;

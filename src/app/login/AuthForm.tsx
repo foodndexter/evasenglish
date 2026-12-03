@@ -47,8 +47,7 @@ const AuthForm = () => {
 
     handler(async () => {
       try {
-        const { accessToken, user } = await loginAction(email, password);
-        console.log(user);
+        const { user } = await loginAction(email, password);
         useAuthStore.getState().handler(user);
         console.log("user init");
         router.push("/");
@@ -69,7 +68,7 @@ const AuthForm = () => {
         }
       }
     });
-  }, [handler, Email, Password, isSignup]);
+  }, [handler, Email, Password, isSignup, router]);
 
   const onSignup = useCallback(() => {
     if (Email.message) return a(Email.message, Email.focus);
@@ -85,7 +84,7 @@ const AuthForm = () => {
 
       handler(async () => {
         try {
-          const { accessToken, user } = await signupAction({
+          const { user } = await signupAction({
             email,
             password,
             dob: new Date(Dob.value),

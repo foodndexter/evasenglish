@@ -21,20 +21,23 @@ type Props = {
   payload?: Biz;
 };
 const BizCreateForm = ({ user_id, payload }: Props) => {
+  const { user, handler: userHandler } = useAuthStore();
+
   const Name = useTextInput({ value: payload?.name });
   const Regi = useTextInput({
     value: payload?.regi,
     validator: (r) => regiValidator(r),
   });
-  const Ceo = useTextInput({ value: payload?.ceo });
+  const Ceo = useTextInput({ value: payload?.ceo ?? user?.name });
   const Address = useJusoForm();
   const Add_Modal = useToggle();
   const Sub = useTextForm();
   const Sub_Modal = useToggle();
-  const Con = useContactForm();
+  const Con = useContactForm(
+    user ? [{ name: "", sort: "MOBILE", value: user.mobile }] : undefined,
+  );
 
   const { Form, isPending, handler, SubmitArea } = useForm();
-  const { user, handler: userHandler } = useAuthStore();
 
   const router = useRouter();
 
