@@ -1,5 +1,7 @@
-const AuthPage = () => {
-  return <div>Authenticated users only</div>;
+import { Home } from "@/components/features/page";
+
+const HomePage = () => {
+  return <Home />;
 };
 
-export default AuthPage;
+export default HomePage;

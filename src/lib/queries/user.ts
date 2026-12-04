@@ -7,6 +7,7 @@ export type CRUD<T = any, TPayload = any> = {
   patch: (payload: Partial<T> & { id: string }) => Promise<T>;
   put: (payload: T) => Promise<T>;
   delete: (id: string) => Promise<{ success: boolean; message?: string }>;
+  readSingle: (id: string) => Promise<T>;
 };
 
 export type CRUDAction = keyof CRUD;
@@ -18,6 +19,13 @@ export function getCRUDfn<T, TPayload>(baseUrl: string): CRUD<T, TPayload> {
     if (!res.ok) throw new Error(data.message);
     return data;
   };
+  const readSingle = async (id: string): Promise<T> => {
+    const res = await fetch(`${baseUrl}/${id}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message);
+    return data;
+  };
+
   const post = async (payloads: TPayload[]): Promise<T[]> => {
     const res = await fetch(baseUrl, {
       method: "POST",
@@ -58,7 +66,7 @@ export function getCRUDfn<T, TPayload>(baseUrl: string): CRUD<T, TPayload> {
     if (!res.ok) throw new Error(data.message);
     return data;
   };
-  return { read, post, patch, put, delete: Delete };
+  return { read, post, patch, put, delete: Delete, readSingle };
 }
 
 export const userFn = getCRUDfn<BizUser, UserPayload>("/api/user");

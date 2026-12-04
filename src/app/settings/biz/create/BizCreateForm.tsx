@@ -7,7 +7,7 @@ import {
   useTextInput,
   useToggle,
 } from "@/components";
-import { useJusoForm } from "@/app/features";
+import { useJusoForm } from "@/components/features";
 import { Biz } from "@/types";
 import { regiValidator } from "@/validators";
 import { useCallback } from "react";

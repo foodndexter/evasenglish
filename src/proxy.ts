@@ -24,7 +24,7 @@ export async function proxy(req: Request) {
       });
     } catch (error) {
       if (error instanceof Error) {
-        console.log(error.message);
+        // console.log(error.message);
         return response;
       }
     }

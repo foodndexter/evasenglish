@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useToggle } from "../../components";
-import { LessonForm, SchoolForm } from "../features";
+import { useToggle } from "../../../components";
+import { LessonForm, SchoolForm } from "../../../components/features";
 import {
   IoAddCircleOutline,
   IoCheckbox,

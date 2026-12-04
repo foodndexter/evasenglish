@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 // };
 
 export const metadata: Metadata = {
-  title: "윤비서",
+  // title: "윤비서",
   description: "관리 끝판왕",
   appleWebApp: {
     capable: true,

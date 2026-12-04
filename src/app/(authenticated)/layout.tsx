@@ -1,18 +1,15 @@
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
+import { Metadata } from "next";
+import { Suspense } from "react";
+import AuthProvider from "./AuthProvider";
 
+export const metadata: Metadata = {
+  title: "슬기로운 학원장 생활",
+};
 const AuthenticatedLayout = async ({ children }: React.PropsWithChildren) => {
-  const queryClient = new QueryClient();
-
-  //! cache user
-  //   await queryClient.query({})
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      {children}
-    </HydrationBoundary>
+    <Suspense fallback={<>...Loading</>}>
+      <AuthProvider>{children}</AuthProvider>
+    </Suspense>
   );
 };
 
