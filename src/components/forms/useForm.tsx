@@ -91,10 +91,11 @@ export default function useForm() {
         </button>
         <SubmitButton
           className={submitClassName}
-          children={submitChildren}
           onClick={onSubmit}
           disabled={isPending}
-        />
+        >
+          {submitChildren}
+        </SubmitButton>
       </div>
     ),
     [SubmitButton],

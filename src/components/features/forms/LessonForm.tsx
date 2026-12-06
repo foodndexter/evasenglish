@@ -1,9 +1,9 @@
 "use client";
 
 import { useForm, useSelect, useTextInput } from "@/components/forms";
-// import { useBizStore, useLessonStore } from "@/app/zustand";
 import { a, c } from "@/fn";
-import { lessonQueries, useLessonMutation } from "@/lib/queries/lessons";
+import { useLessonMutation } from "@/lib/queries/lessons";
+import queryKeys from "@/lib/queries/queryKeys";
 import { Biz, Lesson, LessonPayload, LessonSort, lessonSorts } from "@/types";
 import { lengthValidator } from "@/utils";
 import { useCallback } from "react";
@@ -17,10 +17,9 @@ type Props = {
 const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
   const { mutation } = useLessonMutation(
     biz!.id,
-    lessonQueries.list(biz!.id).queryKey,
+    queryKeys.lesson.list(biz!.id).queryKey,
   );
   const { Form, SubmitArea, handler, isPending } = useForm();
-  // const biz = useBizStore((b) => b.biz);
 
   const Sort = useSelect({
     value: payload?.sort,
@@ -66,10 +65,17 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
 
       if (payload) {
         // await useLessonStore.getState().put({ ...payload, ...p });
+        await mutation.mutateAsync({
+          action: "put",
+          payload: { ...payload, ...p },
+        });
         a("수정되었습니다.", cancelHandler);
         return;
       }
-      // await useLessonStore.getState().create(p);
+      await mutation.mutateAsync({
+        action: "post",
+        payload: [p as LessonPayload],
+      });
       c(
         "추가되었습니다. 계속해서 클래스를 추가하시겠습니까?",
         () => {
@@ -95,6 +101,7 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
     Sub,
     cancelHandler,
     biz,
+    mutation,
   ]);
 
   const onCancel = useCallback(() => {

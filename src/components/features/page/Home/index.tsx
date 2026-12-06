@@ -2,16 +2,16 @@
 
 import { Button, useSelect } from "../../..";
 import { useQuery } from "@tanstack/react-query";
-import { userQueries } from "@/lib/queries/user";
 import Head from "./Head";
 import Body from "./Body";
 import { useCallback, useMemo, useReducer } from "react";
 import { bizQueries, useBizMutation } from "@/lib/queries/biz";
 import { a } from "@/fn";
 import { Biz } from "@/types";
+import queryKeys from "@/lib/queries/queryKeys";
 
-const Home = ({ user_id }: { user_id?: string }) => {
-  const { data, isPending } = useQuery(userQueries.own(user_id));
+const Home = ({ user_id }: { user_id: string }) => {
+  const { data, isPending } = useQuery(queryKeys.user.own(user_id));
   const B = useSelect();
 
   const biz = useMemo<Biz | null>(() => {

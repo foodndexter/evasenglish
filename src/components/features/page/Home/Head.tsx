@@ -94,7 +94,7 @@ const Head = ({ B, user, biz }: Props) => {
       )}
       {Add_Lesson.toggled && (
         <Add_Lesson.Modal>
-          <Add_Lesson.ModalBase>
+          <Add_Lesson.ModalBase className="max-w-75">
             <LessonForm cancelHandler={Add_Lesson.handler} biz={biz} />
           </Add_Lesson.ModalBase>
         </Add_Lesson.Modal>

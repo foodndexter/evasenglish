@@ -15,7 +15,7 @@ const SettingsPage = async () => {
   const user_id = (await headers()).get("x-user-id");
 
   await queryClient.query({
-    queryKey: [user_id, "user"],
+    queryKey: ["user", user_id],
     queryFn: async (): Promise<BizUser> => {
       const { data, error } = await userDB
         .select(loginSelectQuery)
@@ -29,7 +29,7 @@ const SettingsPage = async () => {
   if (!user_id) return redirect("/login");
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Settings user_id={user_id!} />
+      <Settings user_id={user_id} />
     </HydrationBoundary>
   );
 };

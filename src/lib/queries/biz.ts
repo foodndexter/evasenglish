@@ -5,8 +5,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { getBizCRUDfn } from "./lessons";
-import { CRUDAction, userQueries } from "./user";
+import { CRUDAction } from "./user";
 import { Biz, BizPayload, BizUser } from "@/types";
+import queryKeys from "./queryKeys";
 
 export const bizFn = (biz_id?: string) =>
   getBizCRUDfn<Biz, BizPayload>("/api/biz");
@@ -48,9 +49,9 @@ export const useBizMutation = (biz_id: string, queryKey: QueryKey) => {
     },
   });
 
-  const cacheUser = (user_id: string, updatedBiz: Biz) =>
+  const cacheUser = (user_id: string, updatedBiz: Biz) => {
     queryClient.setQueryData<BizUser>(
-      userQueries.own(user_id).queryKey,
+      queryKeys.user.own(user_id).queryKey,
       (old: any) => {
         if (!old) return old;
 
@@ -62,6 +63,7 @@ export const useBizMutation = (biz_id: string, queryKey: QueryKey) => {
         };
       },
     );
+  };
 
   return { mutation, caching, cacheUser };
 };

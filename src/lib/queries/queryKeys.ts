@@ -29,19 +29,33 @@ const queryKeys = {
     bizWithAll: (biz_id: string) =>
       queryOptions({
         queryKey: ["biz", biz_id, "all"],
+        queryFn: async () => {},
+      }),
+  },
+
+  lesson: {
+    list: (biz_id: string) =>
+      queryOptions({
+        queryKey: ["lessons", biz_id],
         queryFn: async () => {
           if (!biz_id) throw new Error("Need a biz_id");
-          return await queryFn<
-            Biz & {
-              lessons: Lesson[];
-              organizations: Organization[];
-              parents: Parent[];
-              students: StudentEntity[];
-            }
-          >(`/api/biz/${biz_id}/all`);
+          return await queryFn(`/api/biz/${biz_id}/lessons`);
         },
+      }),
+    single: (biz_id: string, lesson_id: string) =>
+      queryOptions({
+        queryKey: ["lessons", biz_id, lesson_id],
+        queryFn: async () =>
+          await queryFn(`/api/biz/${biz_id}/lessons/${lesson_id}`),
       }),
   },
 };
 
 export default queryKeys;
+
+export type BizData = Biz & {
+  lessons: Lesson[];
+  organizations: Organization[];
+  parents: Parent[];
+  students: StudentEntity[];
+};

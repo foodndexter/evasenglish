@@ -2,6 +2,7 @@
 
 import {
   ComponentProps,
+  PropsWithChildren,
   ReactNode,
   useCallback,
   useEffect,
@@ -68,7 +69,7 @@ export default function useToggle() {
         className={twMerge(
           "transition-all flex justify-center items-start",
           toggled &&
-            "fixed top-0 left-0 w-full h-dvh backdrop-blur-xs bg-black/10",
+            "fixed top-0 left-0 w-full h-dvh backdrop-blur-xs bg-black/10 z-10",
           props?.className,
         )}
       />
@@ -81,11 +82,14 @@ export default function useToggle() {
       className,
       title,
       button,
+      children,
+      onClick,
     }: {
       title?: string;
       button?: ReactNode;
       className?: ComponentProps<"button">["className"];
-    }) => {
+      onClick?: ComponentProps<"button">["onClick"];
+    } & PropsWithChildren) => {
       return (
         <div className="space-y-1">
           {title && (
@@ -95,10 +99,13 @@ export default function useToggle() {
           )}
           <Button
             isTouchable
-            onClick={() => setToggled(true)}
+            onClick={(e) => {
+              setToggled(true);
+              if (onClick) onClick(e);
+            }}
             className={twMerge("border w-full px-2", className)}
           >
-            {button}
+            {children ?? button}
           </Button>
         </div>
       );

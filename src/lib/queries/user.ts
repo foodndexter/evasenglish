@@ -1,5 +1,4 @@
 import { BizUser, UserPayload } from "@/types";
-import { queryOptions } from "@tanstack/react-query";
 
 export type CRUD<T = any, TPayload = any> = {
   read: () => Promise<T[]>;
@@ -70,16 +69,3 @@ export function getCRUDfn<T, TPayload>(baseUrl: string): CRUD<T, TPayload> {
 }
 
 export const userFn = getCRUDfn<BizUser, UserPayload>("/api/user");
-
-export const userQueries = {
-  list: (user_id?: string) =>
-    queryOptions({ queryKey: [user_id, "users"], queryFn: userFn.read }),
-  own: (user_id?: string) =>
-    queryOptions({
-      queryKey: [user_id, "user"],
-      queryFn: async () => {
-        const users = await userFn.read();
-        return users[0];
-      },
-    }),
-};
