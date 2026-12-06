@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { schoolSchema } from "./school.types";
+import { organizationSchema } from "./organization.types";
 import { lessonSchema } from "./lesson.types";
 import { parentPayloadSchema, parentSchema } from "./parent.type";
 import { paymentSchema } from "./payment.type";
@@ -24,7 +24,7 @@ export const studentEntitySchema = z.object({
   mobile: z.string().length(11),
   lessons: z.array(z.string()),
   schools: z.array(
-    schoolSchema.pick({ description: true }).extend({ id: z.string() }),
+    organizationSchema.pick({ description: true }).extend({ id: z.string() }),
   ),
   parents: z.array(z.string()),
   enrolledAt: z.number(),
@@ -49,7 +49,7 @@ export const studentSchema = studentEntitySchema
   })
   .extend({
     lessons: z.array(lessonSchema),
-    schools: z.array(schoolSchema),
+    schools: z.array(organizationSchema),
     parents: z.array(parentSchema),
     payments: z.array(paymentSchema),
     memos: z.array(memoSchema),
@@ -71,7 +71,7 @@ export const studentPayloadSchema = studentEntitySchema
   })
   .extend({
     lessons: z.array(lessonSchema),
-    schools: z.array(schoolSchema),
+    schools: z.array(organizationSchema),
     parents: z.array(parentSchema),
     memos: z.array(memoPayloadSchema),
   });

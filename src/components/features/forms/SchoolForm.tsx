@@ -1,18 +1,18 @@
 "use client";
 
 import { useForm, useSelect, useTextInput } from "@/components";
-// import { useSchoolStore } from "@/app/zustand";
+// import { useOrganizationStore } from "@/app/zustand";
 import { a, c } from "@/fn";
-import { School, SchoolPayload, schoolSorts } from "@/types";
+import { Organization, OrganizationPayload, organizationSorts } from "@/types";
 import { lengthValidator } from "@/utils";
 import { useCallback } from "react";
 
 type Props = {
-  payload?: School;
+  payload?: Organization;
   isAdmin?: boolean;
   cancelHandler?: () => void;
 };
-const SchoolForm = ({ isAdmin, payload, cancelHandler }: Props) => {
+const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
   const { Form, handler, isPending, SubmitArea } = useForm();
   const Sort = useSelect({
     value: payload?.sort,
@@ -29,7 +29,7 @@ const SchoolForm = ({ isAdmin, payload, cancelHandler }: Props) => {
     if (Sort.message) return a(Sort.message, Sort.focus);
     if (Name.message) return a(Name.message, Name.focus);
 
-    const p: SchoolPayload = {
+    const p: OrganizationPayload = {
       sort: Sort.value,
       name: Name.value,
       description: Desc.value ?? null,
@@ -37,10 +37,10 @@ const SchoolForm = ({ isAdmin, payload, cancelHandler }: Props) => {
 
     handler(async () => {
       if (payload) {
-        // await useSchoolStore.getState().put({ ...payload, ...p });
+        // await useOrganizationStore.getState().put({ ...payload, ...p });
         if (cancelHandler) cancelHandler();
       } else {
-        // await useSchoolStore.getState().create(p);
+        // await useOrganizationStore.getState().create(p);
         c(
           "추가되었습니다. 계속해서 새로운 학교를 등록하시겠습니까?",
           () => {
@@ -60,7 +60,7 @@ const SchoolForm = ({ isAdmin, payload, cancelHandler }: Props) => {
       <div className="flex">
         <Sort.Component
           {...Sort.props}
-          data={schoolSorts.map((sort) => ({ title: sort, value: sort }))}
+          data={organizationSorts.map((sort) => ({ title: sort, value: sort }))}
           messageShown={false}
           label={{ children: "분류" }}
           onSubmitEditing={Name.focus}
@@ -94,4 +94,4 @@ const SchoolForm = ({ isAdmin, payload, cancelHandler }: Props) => {
   );
 };
 
-export default SchoolForm;
+export default OrganizationForm;

@@ -1,4 +1,4 @@
-export * from "./school.types";
+export * from "./organization.types";
 export * from "./lesson.types";
 export * from "./memo.type";
 export * from "./parent.type";

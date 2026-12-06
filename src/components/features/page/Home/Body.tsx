@@ -1,13 +1,12 @@
-import { Button, SelectInput } from "@/components/forms";
-import { Biz, BizUser } from "@/types";
-import { ActionDispatch, useEffect, useMemo } from "react";
+import { Biz, Lesson, Organization, Parent, StudentEntity } from "@/types";
+import { ActionDispatch, useEffect } from "react";
 import { IoTriangle } from "react-icons/io5";
 import { twMerge } from "tailwind-merge";
 import { Filter, FilterType } from ".";
+import { useQuery } from "@tanstack/react-query";
+import queryKeys from "@/lib/queries/queryKeys";
 
 type Props = {
-  user: BizUser;
-  B: SelectInput;
   state: Filter;
   dispatch: ActionDispatch<
     [
@@ -17,26 +16,16 @@ type Props = {
       },
     ]
   >;
+  biz: Biz;
 };
 
-const Body = ({ user, B, state, dispatch }: Props) => {
-  const biz = useMemo<Biz | null>(() => {
-    const found = user.biz.find((b) => b.id === B.value);
+const Body = ({ biz, state, dispatch }: Props) => {
+  const { data, isPending, error } = useQuery(queryKeys.biz.bizWithAll(biz.id));
+  if (isPending) return <div>is loading biz data</div>;
+  if (error) return <h1>ERROR: {error.message}</h1>;
+  const { organizations, students: fetchedStudents, lessons, parents } = data;
 
-    return found ?? null;
-  }, [B, user]);
-
-  useEffect(() => console.log(state), [state]);
-
-  if (!biz)
-    return (
-      <div className="h-[calc(100vh-170px)] flex flex-col">
-        <Button className="border flex-1" isTouchable onClick={B.showPicker}>
-          Please select a business
-        </Button>
-      </div>
-    );
-
+  getStudent(fetchedStudents, lessons, organizations, parents);
   return (
     <table className="w-full">
       <thead className="w-full">
@@ -64,6 +53,11 @@ const Body = ({ user, B, state, dispatch }: Props) => {
           ))}
         </tr>
       </thead>
+      <tbody>
+        <tr>
+          <th>here</th>
+        </tr>
+      </tbody>
     </table>
   );
 };
@@ -72,4 +66,11 @@ export default Body;
 
 const heads: FilterType[] = ["이름", "클래스", "결제일"];
 
-console.log("/api/biz/lessons".split("/biz"));
+const getStudent = (
+  student: StudentEntity[],
+  lessons: Lesson[],
+  organizations: Organization[],
+  parents: Parent[],
+) => {
+  console.log({ student, lessons, organizations, parents });
+};

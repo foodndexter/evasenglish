@@ -1,16 +1,22 @@
 import { Button, SelectInput, useToggle } from "@/components/forms";
-import { BizUser } from "@/types";
+import { Biz, BizUser } from "@/types";
 import { useRouter } from "next/navigation";
 import { IoAdd, IoBusinessOutline, IoFilterOutline } from "react-icons/io5";
+import { LessonForm } from "../../forms";
 
 type Props = {
   B: SelectInput;
   user: BizUser;
+  biz: Biz | null;
 };
-const Head = ({ B, user }: Props) => {
+const Head = ({ B, user, biz }: Props) => {
   const router = useRouter();
   const O = useToggle();
   const F = useToggle();
+  const Add_Student = useToggle();
+  const Add_Lesson = useToggle();
+  const Add_Organization = useToggle();
+  const Add_Parent = useToggle();
   return (
     <header>
       {user?.biz.length > 0 ? (
@@ -29,18 +35,20 @@ const Head = ({ B, user }: Props) => {
               ),
             }}
           />
-          <div className="flex-1 flex gap-2 justify-end">
-            <Button
-              isTouchable
-              className="size-10 rounded-md"
-              onClick={F.handler}
-            >
-              <IoFilterOutline />
-            </Button>
-            <Button isTouchable className="size-10 " onClick={O.handler}>
-              <IoAdd />
-            </Button>
-          </div>
+          {biz && (
+            <div className="flex-1 flex gap-2 justify-end">
+              <Button
+                isTouchable
+                className="size-10 rounded-md"
+                onClick={F.handler}
+              >
+                <IoFilterOutline />
+              </Button>
+              <Button isTouchable className="size-10 " onClick={O.handler}>
+                <IoAdd />
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <Button
@@ -53,13 +61,43 @@ const Head = ({ B, user }: Props) => {
       )}
       {O.toggled && (
         <O.Modal>
-          <O.ModalBase>Select Add-list Options</O.ModalBase>
+          <O.ModalBase className="p-2 grid grid-cols-2 gap-2">
+            {["학생", "학교", "클래스", "학부모"].map((target) => (
+              <Button
+                className="h-20"
+                isTouchable
+                key={target}
+                onClick={() => {
+                  O.handler();
+                  switch (target) {
+                    case "학생":
+                      return Add_Student.handler();
+                    case "학교":
+                      return Add_Organization.handler();
+                    case "클래스":
+                      return Add_Lesson.handler();
+                    case "학부모":
+                      return Add_Parent.handler();
+                  }
+                }}
+              >
+                {target}
+              </Button>
+            ))}
+          </O.ModalBase>
         </O.Modal>
       )}
       {F.toggled && (
         <F.Modal>
           <F.ModalBase>Select Filters</F.ModalBase>
         </F.Modal>
+      )}
+      {Add_Lesson.toggled && (
+        <Add_Lesson.Modal>
+          <Add_Lesson.ModalBase>
+            <LessonForm cancelHandler={Add_Lesson.handler} biz={biz} />
+          </Add_Lesson.ModalBase>
+        </Add_Lesson.Modal>
       )}
     </header>
   );

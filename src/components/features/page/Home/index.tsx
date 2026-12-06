@@ -1,29 +1,67 @@
 "use client";
 
-import { useSelect } from "../../..";
+import { Button, useSelect } from "../../..";
 import { useQuery } from "@tanstack/react-query";
 import { userQueries } from "@/lib/queries/user";
 import Head from "./Head";
 import Body from "./Body";
-import { useCallback, useReducer } from "react";
+import { useCallback, useMemo, useReducer } from "react";
+import { bizQueries, useBizMutation } from "@/lib/queries/biz";
+import { a } from "@/fn";
+import { Biz } from "@/types";
 
 const Home = ({ user_id }: { user_id?: string }) => {
   const { data, isPending } = useQuery(userQueries.own(user_id));
   const B = useSelect();
+
+  const biz = useMemo<Biz | null>(() => {
+    if (!data || data.biz.length === 0 || B.message) return null;
+    const found = data.biz.find((b) => b.id === B.value);
+    return found ?? null;
+  }, [data, B]);
+
   const [state, dispatch] = useReducer(reducer, initialState);
 
+  const { mutation, cacheUser } = useBizMutation(
+    B.value,
+    bizQueries.single(B.value).queryKey,
+  );
+
   const testFn = useCallback(async () => {
-    const res = await fetch(`/api/biz/${B.value}`);
-    const data = await res.json();
-    console.log(data);
-  }, [B]);
+    try {
+      const updatedBiz = await mutation.mutateAsync({
+        action: "patch",
+        payload: {
+          name: "에바즈 영어 전문 둔산점 학원",
+          ceo: "윤덕현",
+          id: B.value,
+        },
+      });
+
+      //@ts-expect-error: must have an id
+      cacheUser(user_id!, updatedBiz?.id);
+
+      console.log(updatedBiz);
+    } catch (error) {
+      if (error instanceof Error) a(error.message);
+    }
+  }, [B, mutation, user_id, cacheUser]);
+
   if (isPending) return <h1>Loading...</h1>;
   if (!data) return null;
   return (
     <main className="max-w-225 mx-auto space-y-2">
       <button onClick={testFn}>click me</button>
-      <Head B={B} user={data} />
-      <Body B={B} user={data} state={state} dispatch={dispatch} />
+      <Head B={B} user={data} biz={biz} />
+      {!biz ? (
+        <div className="h-[calc(100vh-170px)] flex flex-col">
+          <Button className="border flex-1" isTouchable onClick={B.showPicker}>
+            Please select a business
+          </Button>
+        </div>
+      ) : (
+        <Body biz={biz} state={state} dispatch={dispatch} />
+      )}
     </main>
   );
 };

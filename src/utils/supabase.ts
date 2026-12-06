@@ -34,4 +34,7 @@ export const paymentItemDB = db("payment_item");
 
 export const userSelectQuery =
   "id, name, mobile, dob, juso, email, created_at, updated_at";
-export const loginSelectQuery = `${userSelectQuery}, biz:user_biz(*, subejcts:biz_subject(value))`;
+export const loginSelectQuery = `${userSelectQuery}, biz:user_biz(*, subjects:biz_subject(value))`;
+
+export const bizSelectQuery =
+  "id, name, ceo, juso, contacts:biz_contact(value, sort), subjects:biz_subject(value), created_at, updated_at";
