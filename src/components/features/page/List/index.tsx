@@ -17,6 +17,7 @@ const AdminPage = ({ user_id }: { user_id: string }) => {
     return null;
   }, [data, B.value]);
   if (!data) return <h1>Not a user</h1>;
+
   return (
     <>
       <header>

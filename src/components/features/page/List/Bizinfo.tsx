@@ -1,5 +1,4 @@
 import {
-  Button,
   useContactForm,
   useForm,
   useTextForm,
@@ -15,13 +14,12 @@ import queryKeys from "@/lib/queries/queryKeys";
 import { a } from "@/fn";
 
 const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
-  const Ceo = useTextInput({ value: biz.ceo });
-  const Name = useTextInput({ value: biz.name });
-  const Regi = useTextInput({ value: biz.regi });
-  const A = useJusoForm();
+  const A = useJusoForm(biz.juso);
+  const T = useToggle();
   const C = useContactForm();
   const S = useTextForm();
 
+  const onSaveJuso = useCallback(() => {}, []);
   const data = useMemo<StringSectionProps[]>(
     () => [
       {
@@ -45,23 +43,24 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
         biz_id: biz.id,
         user_id,
       },
-      // {value: biz.name, target: 'name', label:"", biz_id:biz.id, user_id},
     ],
     [biz, user_id],
   );
   return (
-    <section className="grid md:mobile:grid-cols-2">
+    <section className="grid md:mobile:grid-cols-2 gap-2">
       {data.map((item) => (
         <StringSection key={item.label} {...item} />
-      ))}{" "}
-      {/* <Name.Component {...Name.props} label={{ children: "사업장 이름" }} />
-      <Ceo.Component {...Ceo.props} label={{ children: "대표자 이름" }} />
-      <Regi.Component
-        {...Regi.props}
-        label={{ children: "사업자 등록 번호" }}
-      />
-      <A.Component {...A.props} />
-      <Name.Component {...Name.props} label={{ children: "사업장 이름" }} /> */}
+      ))}
+      <T.Trigger title="사업장 주소" className="justify-between">
+        {biz.juso.roadAddr + " " + biz.juso.rest} <AiOutlineEdit />
+      </T.Trigger>
+      {T.toggled && (
+        <T.Modal>
+          <T.ModalBase>
+            <A.Component {...A.props} cancelHandler={onSaveJuso} />
+          </T.ModalBase>
+        </T.Modal>
+      )}
     </section>
   );
 };
@@ -105,7 +104,7 @@ function StringSection({
     }
   }, [T, target, mutation, biz_id, handler, user_id, cacheUser]);
   return (
-    <div className="p-2 border rounded dark:border-zinc-700 border-zinc-200">
+    <div className="">
       {!toggled ? (
         <Trigger title={label} onClick={T.focus}>
           <div className="flex-1 text-left">{value}</div> <AiOutlineEdit />

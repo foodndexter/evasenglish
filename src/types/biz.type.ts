@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { userSchema } from "./user.type";
+import { jusoSchema } from "./juso.types";
 
 export const bizEntitySchema = z.object({
   id: z.string(),
@@ -7,7 +8,7 @@ export const bizEntitySchema = z.object({
   updatedAt: z.number(),
   password: z.string(),
   regi: z.string().length(10),
-  juso: z.string(),
+  juso: jusoSchema,
   subjects: z.array(z.string()),
   name: z.string(),
   ceo: z.string(),

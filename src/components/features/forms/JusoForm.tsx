@@ -42,7 +42,6 @@ const Component = ({
   const [data, setData] = useState<JusoResultProps[][]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
-  // const [totalCount, setTotalCount] = useState(0);
   const [savedKeyword, setSavedKeyword] = useState("");
   const [hasSaved, setHasSaved] = useState(false);
 
@@ -139,6 +138,7 @@ const Component = ({
                   Rest.setValue(juso.rest);
                   Rest.focus();
                 }}
+                messageShown={false}
               />
 
               <button
@@ -151,7 +151,7 @@ const Component = ({
             {cancelHandler && (
               <div className="flex gap-2 justify-end">
                 <Button isPrimary className="px-2" onClick={cancelHandler}>
-                  done
+                  확인
                 </Button>
                 {/* <Button isTouchable className="px-2">
                 Cancel
@@ -170,6 +170,7 @@ const Component = ({
                 className="text-sm text-zinc-500"
                 containerClassName="flex-1"
                 label={{ children: "선택한 주소" }}
+                messageShown={false}
               />
               <Rest.Component
                 {...Keyword.props}
@@ -179,6 +180,7 @@ const Component = ({
                 className="text-xs text-zinc-500"
                 containerClassName="w-20"
                 label={{ children: "우편번호" }}
+                messageShown={false}
               />
             </div>
             <div className="flex gap-2 items-end">
@@ -282,14 +284,15 @@ const Component = ({
   );
 };
 
-const useJusoForm = () => {
+const useJusoForm = (payload?: Juso) => {
   const Keyword = useTextInput({
     validator: (v) => lengthValidator(v, "검색어를 입력해주세요."),
   });
   const Rest = useTextInput({
     validator: (v) => lengthValidator(v, "상세 주소를 입력해주세요."),
+    value: payload?.rest,
   });
-  const [juso, setJuso] = useState<null | Juso>(null);
+  const [juso, setJuso] = useState<null | Juso>(payload ?? null);
 
   const props = useMemo<Props>(
     () => ({ juso, Keyword, Rest, setJuso }),
