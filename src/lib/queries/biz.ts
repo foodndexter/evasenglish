@@ -6,8 +6,14 @@ import {
 } from "@tanstack/react-query";
 import { getBizCRUDfn } from "./lessons";
 import { CRUDAction } from "./user";
-import { Biz, BizPayload, BizUser } from "@/types";
-import queryKeys from "./queryKeys";
+import {
+  Biz,
+  BizContact,
+  BizContactPayload,
+  BizPayload,
+  BizUser,
+} from "@/types";
+import queryKeys, { queryFn } from "./queryKeys";
 
 export const bizFn = (biz_id?: string) =>
   getBizCRUDfn<Biz, BizPayload>("/api/biz");
@@ -66,6 +72,42 @@ export const useBizMutation = (biz_id: string, queryKey: QueryKey) => {
   };
 
   return { mutation, caching, cacheUser };
+};
+
+export const useBizContactMutation = (biz_id: string, queryKey: QueryKey) => {
+  const queryClient = useQueryClient();
+  const caching = (res: any) => {
+    console.log({ res });
+    queryClient.invalidateQueries({ queryKey });
+  };
+
+  const mutation = useMutation({
+    mutationFn: async ({
+      action,
+      payload,
+    }: {
+      action: CRUDAction;
+      payload: (BizContact | BizContactPayload)[];
+    }) => {
+      const url = `/api/biz/${biz_id}/contact`;
+      switch (action) {
+        case "post":
+          return await queryFn<BizContact[]>(url, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+        case "put":
+          return await queryFn<BizContact[]>(url, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+      }
+    },
+    onError: (err) => console.log(err.message),
+    onSuccess: caching,
+  });
+
+  return { mutation, caching, queryClient };
 };
 
 export type MutationProps<T, TPayload> = {

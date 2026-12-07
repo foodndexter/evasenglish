@@ -1,1 +1,3 @@
-type NextParams<K extends string> = { params: Promise<{ [P in K]: string }> };
+type NextParams<K extends string = "biz_id"> = {
+  params: Promise<{ [P in K]: string }>;
+};

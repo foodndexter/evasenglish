@@ -8,8 +8,8 @@ import {
 } from "@/types";
 import { queryOptions } from "@tanstack/react-query";
 
-async function queryFn<T>(url: string) {
-  const res = await fetch(url);
+export async function queryFn<T>(url: string, init?: RequestInit) {
+  const res = await fetch(url, init);
   const data = await res.json();
   if (!res.ok) throw new Error(data.message);
   return data as T;

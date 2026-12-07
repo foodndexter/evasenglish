@@ -14,6 +14,7 @@ import {
 import Button from "./Button";
 import { a } from "@/fn";
 import { mobileValidator } from "@/validators";
+import { IoAdd } from "react-icons/io5";
 
 type Props = {
   Sort: SelectInput;
@@ -128,14 +129,14 @@ const useContactForm = (payload?: BizContactPayload[]) => {
 
   const id = useId();
   const Component = useCallback(
-    ({ title }: { title?: string }) => {
+    ({ title = "연락처" }: { title?: string }) => {
       return (
         <div className="space-y-1">
           <label className="text-xs text-zinc-500" htmlFor={id}>
-            {title ?? "연락처"}
+            {title}
           </label>
           {contacts.length > 0 ? (
-            <ul>
+            <ul className="flex flex-wrap gap-1">
               {contacts.map((contact, i) => (
                 <li key={i}>
                   <Button
@@ -151,6 +152,15 @@ const useContactForm = (payload?: BizContactPayload[]) => {
                   </Button>
                 </li>
               ))}
+              <li>
+                <Button
+                  isTouchable
+                  onClick={Modal.handler}
+                  className="text-xs h-auto p-1"
+                >
+                  <IoAdd />
+                </Button>
+              </li>
             </ul>
           ) : (
             <Modal.Trigger

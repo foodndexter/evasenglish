@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import Bizinfo from "./Bizinfo";
 import { useMemo } from "react";
 import { Biz } from "@/types";
+import BizList from "./BizList";
 
 const AdminPage = ({ user_id }: { user_id: string }) => {
   const { data, isPending, error } = useQuery(queryKeys.user.own(user_id));
@@ -28,13 +29,7 @@ const AdminPage = ({ user_id }: { user_id: string }) => {
         />
         {B.value.length > 0 && biz && <Bizinfo {...biz} user_id={user_id} />}
       </header>
-      {B.value.length > 0 && (
-        <section>
-          <div>accordion for lessons</div>
-          <div>accordion for organizations</div>
-          <div>accordion for parents</div>
-        </section>
-      )}
+      {B.value.length > 0 && biz && <BizList {...biz} user_id={user_id} />}
     </>
   );
 };

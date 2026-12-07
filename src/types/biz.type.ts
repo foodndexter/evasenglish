@@ -2,31 +2,6 @@ import { z } from "zod";
 import { userSchema } from "./user.type";
 import { jusoSchema } from "./juso.types";
 
-export const bizEntitySchema = z.object({
-  id: z.string(),
-  createdAt: z.number(),
-  updatedAt: z.number(),
-  password: z.string(),
-  regi: z.string().length(10),
-  juso: jusoSchema,
-  subjects: z.array(z.string()),
-  name: z.string(),
-  ceo: z.string(),
-});
-
-export type BizEntity = z.infer<typeof bizEntitySchema>;
-
-export const bizSchema = bizEntitySchema.omit({ password: true });
-
-export type Biz = z.infer<typeof bizSchema>;
-
-export const bizPayloadSchema = bizEntitySchema.omit({
-  createdAt: true,
-  updatedAt: true,
-});
-
-export type BizPayload = z.infer<typeof bizPayloadSchema>;
-
 export const bizContactSortSchema = z.enum([
   "LAND_LINE",
   "MOBILE",
@@ -69,6 +44,32 @@ export const bizContatctPayloadSchema = bizContactSchema.omit({
 export type BizContact = z.infer<typeof bizContactSchema>;
 
 export type BizContactPayload = z.infer<typeof bizContatctPayloadSchema>;
+
+export const bizEntitySchema = z.object({
+  id: z.string(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+  password: z.string(),
+  regi: z.string().length(10),
+  juso: jusoSchema,
+  subjects: z.array(z.string()),
+  name: z.string(),
+  ceo: z.string(),
+  contacts: z.array(bizContactSchema),
+});
+
+export type BizEntity = z.infer<typeof bizEntitySchema>;
+
+export const bizSchema = bizEntitySchema.omit({ password: true });
+
+export type Biz = z.infer<typeof bizSchema>;
+
+export const bizPayloadSchema = bizEntitySchema.omit({
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type BizPayload = z.infer<typeof bizPayloadSchema>;
 
 export const bizUserSchema = userSchema.extend({ biz: z.array(bizSchema) });
 

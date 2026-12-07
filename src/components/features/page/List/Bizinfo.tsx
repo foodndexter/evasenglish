@@ -1,25 +1,62 @@
 import {
+  Button,
   useContactForm,
   useForm,
   useTextForm,
   useTextInput,
   useToggle,
 } from "@/components/forms";
-import { Biz } from "@/types";
+import { Biz, BizContact, BizContactPayload } from "@/types";
 import { useJusoForm } from "../../forms";
 import { AiOutlineEdit } from "react-icons/ai";
 import { useCallback, useMemo } from "react";
-import { useBizMutation } from "@/lib/queries/biz";
+import { useBizContactMutation, useBizMutation } from "@/lib/queries/biz";
 import queryKeys from "@/lib/queries/queryKeys";
 import { a } from "@/fn";
 
 const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
   const A = useJusoForm(biz.juso);
-  const T = useToggle();
-  const C = useContactForm();
+  const C = useContactForm(biz.contacts);
   const S = useTextForm();
 
+  const { mutation } = useBizMutation(
+    biz.id,
+    queryKeys.user.own(user_id).queryKey,
+  );
+
+  const { mutation: con_mutation } = useBizContactMutation(
+    biz.id,
+    queryKeys.user.own(user_id).queryKey,
+  );
+
+  const diffContacts = useMemo<(BizContact | BizContactPayload)[]>(() => {
+    const array: (BizContact | BizContactPayload)[] = [];
+    C.contacts.map((c) => {
+      const found = biz.contacts.some(
+        (item) => item.value === c.value && item.sort === c.sort,
+      );
+      if (!found) array.push(c);
+    });
+    return array;
+  }, [C.contacts, biz.contacts]);
+
   const onSaveJuso = useCallback(() => {}, []);
+  const onSaveCon = useCallback(async () => {
+    if (C.contacts.length === 0) return a("연락처를 추가해주세요.", A.handler);
+    if (diffContacts.length === 0) return a("변경사항이 없습니다.");
+    try {
+      const updatedContacts = await con_mutation.mutateAsync({
+        action: "put",
+        payload: diffContacts,
+      });
+      console.log(updatedContacts);
+    } catch (error) {
+      if (error instanceof Error) return a(error.message);
+    }
+  }, [con_mutation, C, diffContacts, A.handler]);
+
+  const onSaveSub = useCallback(() => {}, []);
+
   const data = useMemo<StringSectionProps[]>(
     () => [
       {
@@ -51,15 +88,50 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
       {data.map((item) => (
         <StringSection key={item.label} {...item} />
       ))}
-      <T.Trigger title="사업장 주소" className="justify-between">
-        {biz.juso.roadAddr + " " + biz.juso.rest} <AiOutlineEdit />
-      </T.Trigger>
-      {T.toggled && (
-        <T.Modal>
-          <T.ModalBase>
+      <A.Trigger title="사업장 주소" className="justify-between">
+        <p className="line-clamp-1 text-left">
+          {biz.juso.roadAddr + " " + biz.juso.rest}{" "}
+        </p>
+        <AiOutlineEdit />
+      </A.Trigger>
+      <div className="space-y-2">
+        <C.Component />
+        {diffContacts.length > 0 && (
+          <div className="flex justify-end" onClick={onSaveCon}>
+            <Button isPrimary className="p-1 text-xs h-auto">
+              저장
+            </Button>
+          </div>
+        )}
+      </div>
+      <div className="space-y-2">
+        <S.Trigger title="교습과목" />
+        <div className="flex justify-end" onClick={onSaveSub}>
+          <Button isPrimary className="p-1 text-xs h-auto">
+            저장
+          </Button>
+        </div>
+      </div>
+      {A.toggled && (
+        <A.Modal>
+          <A.ModalBase>
             <A.Component {...A.props} cancelHandler={onSaveJuso} />
-          </T.ModalBase>
-        </T.Modal>
+          </A.ModalBase>
+        </A.Modal>
+      )}
+      {C.toggled && (
+        <C.Modal>
+          <C.ModalBase>
+            <C.Form {...C.props} />
+          </C.ModalBase>
+        </C.Modal>
+      )}
+      {S.toggled && (
+        <S.Modal>
+          <S.ModalBase>
+            <S.Component {...S.props} onDone={S.handler} />
+          </S.ModalBase>
+        </S.Modal>
       )}
     </section>
   );
@@ -88,7 +160,7 @@ function StringSection({
   const { Form, isPending, SubmitArea } = useForm();
   const { mutation, cacheUser } = useBizMutation(
     biz_id,
-    queryKeys.biz.bizWithAll(biz_id).queryKey,
+    queryKeys.user.own(user_id).queryKey,
   );
   const onSubmit = useCallback(async () => {
     if (T.message) return a("다시 한 번 확인해주세요.", T.focus);

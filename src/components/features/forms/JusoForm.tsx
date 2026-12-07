@@ -1,6 +1,12 @@
 "use client";
 
-import { Button, TextInput, useForm, useTextInput } from "@/components";
+import {
+  Button,
+  TextInput,
+  useForm,
+  useTextInput,
+  useToggle,
+} from "@/components";
 import { a } from "@/fn";
 import {
   filterJuso,
@@ -285,6 +291,7 @@ const Component = ({
 };
 
 const useJusoForm = (payload?: Juso) => {
+  const Modal = useToggle();
   const Keyword = useTextInput({
     validator: (v) => lengthValidator(v, "검색어를 입력해주세요."),
   });
@@ -302,6 +309,7 @@ const useJusoForm = (payload?: Juso) => {
   return {
     Component,
     props,
+    ...Modal,
   };
 };
 

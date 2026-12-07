@@ -5,6 +5,7 @@ import { SetFn, TextInput, useTextInput } from "./useTextInput";
 import Button from "./Button";
 import { IoAdd } from "react-icons/io5";
 import { a } from "@/fn";
+import useToggle from "./useToggle";
 
 type Props = {
   Text: TextInput;
@@ -80,15 +81,17 @@ const useTextForm = () => {
   const [data, setData] = useState<string[]>([]);
   const props = useMemo(() => ({ Text, data, setData }), [Text, data]);
   const id = useId();
+  const Modal = useToggle();
+
   const Trigger = useCallback(
     ({
-      handler,
+      handler = Modal.handler,
       button,
       title,
     }: {
       title?: string;
       button?: string;
-      handler: () => void;
+      handler?: () => void;
     }) => (
       <div className="space-y-1">
         {title && (
@@ -106,13 +109,13 @@ const useTextForm = () => {
               {button ?? "Add text"}
             </Button>
           ) : (
-            <ul className="flex-1 flex flex-wrap">
+            <ul className="flex-1 flex flex-wrap gap-1">
               {data?.map((text) => (
                 <li key={text}>
                   <Button
                     isTouchable
                     isItem
-                    className="border"
+                    className=""
                     onClick={() =>
                       setData((prev) => prev.filter((item) => item !== text))
                     }
@@ -121,17 +124,21 @@ const useTextForm = () => {
                   </Button>
                 </li>
               ))}
+              <Button
+                isTouchable
+                className="text-xs h-auto size-6"
+                onClick={handler}
+              >
+                <IoAdd />
+              </Button>
             </ul>
           )}
-          <Button isPrimary className="size-6" onClick={handler}>
-            <IoAdd />
-          </Button>
         </div>
       </div>
     ),
-    [id, data],
+    [id, data, Modal],
   );
-  return { Component, props, data, setData, Trigger };
+  return { ...Modal, Component, props, data, setData, Trigger };
 };
 
 export default useTextForm;
