@@ -1,22 +1,24 @@
 "use client";
 
 import { useSelect } from "@/components/forms";
-import queryKeys from "@/lib/queries/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import Bizinfo from "./Bizinfo";
 import { useMemo } from "react";
 import { Biz } from "@/types";
 import BizList from "./BizList";
+import { userQuery } from "@/lib/queries/client.query";
 
 const AdminPage = ({ user_id }: { user_id: string }) => {
-  const { data, isPending, error } = useQuery(queryKeys.user.own(user_id));
+  const { data, isPending, error } = useQuery(userQuery());
   const B = useSelect({ value: data?.biz?.[0]?.id });
 
   const biz = useMemo<null | Biz>(() => {
+    console.log(data);
     const found = data?.biz?.find((b) => b.id === B.value);
     if (found) return found;
     return null;
   }, [data, B.value]);
+
   if (!data) return <h1>Not a user</h1>;
 
   return (

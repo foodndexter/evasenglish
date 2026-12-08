@@ -12,7 +12,7 @@ const AuthProvider = async ({ children }: React.PropsWithChildren) => {
   const user_id = (await headers()).get("x-user-id");
   //! cache user
   await queryClient.query({
-    queryKey: ["user", user_id],
+    queryKey: ["user"],
     queryFn: async () => {
       if (!user_id) throw new Error("Need to login");
       const { data, error } = await userDB

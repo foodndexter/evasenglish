@@ -12,8 +12,26 @@ import {
   BizContactPayload,
   BizPayload,
   BizUser,
+  Lesson,
+  Organization,
+  Parent,
+  StudentEntity,
 } from "@/types";
-import queryKeys, { queryFn } from "./queryKeys";
+import queryKeys from "./queryKeys";
+
+export async function queryFn<T>(url: string, init?: RequestInit) {
+  const res = await fetch(url, init);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message);
+  return data as T;
+}
+
+export type BizData = Biz & {
+  lessons: Lesson[];
+  organizations: Organization[];
+  parents: Parent[];
+  students: StudentEntity[];
+};
 
 export const bizFn = (biz_id?: string) =>
   getBizCRUDfn<Biz, BizPayload>("/api/biz");
@@ -48,27 +66,22 @@ export const useBizMutation = (biz_id: string, queryKey: QueryKey) => {
     onError: (err) => {
       console.log(err.message);
     },
-    onSuccess: (data) => {
-      console.log(data);
+    onSuccess: () => {
       caching();
-      console.log("cached");
     },
   });
 
   const cacheUser = (user_id: string, updatedBiz: Biz) => {
-    queryClient.setQueryData<BizUser>(
-      queryKeys.user.own(user_id).queryKey,
-      (old: any) => {
-        if (!old) return old;
+    queryClient.setQueryData<BizUser>(queryKeys.user(), (old: any) => {
+      if (!old) return old;
 
-        return {
-          ...old,
-          biz: old.biz.map((biz: Biz) =>
-            biz.id === (updatedBiz as Biz).id ? { ...biz, ...updatedBiz } : biz,
-          ),
-        };
-      },
-    );
+      return {
+        ...old,
+        biz: old.biz.map((biz: Biz) =>
+          biz.id === (updatedBiz as Biz).id ? { ...biz, ...updatedBiz } : biz,
+        ),
+      };
+    });
   };
 
   return { mutation, caching, cacheUser };
@@ -79,6 +92,7 @@ export const useBizContactMutation = (biz_id: string, queryKey: QueryKey) => {
   const caching = (res: any) => {
     console.log({ res });
     queryClient.invalidateQueries({ queryKey });
+    console.log("caching", queryKey);
   };
 
   const mutation = useMutation({
@@ -89,7 +103,7 @@ export const useBizContactMutation = (biz_id: string, queryKey: QueryKey) => {
       action: CRUDAction;
       payload: (BizContact | BizContactPayload)[];
     }) => {
-      const url = `/api/biz/${biz_id}/contact`;
+      const url = `/api/biz/${biz_id}/contacts`;
       switch (action) {
         case "post":
           return await queryFn<BizContact[]>(url, {

@@ -19,41 +19,59 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
   const C = useContactForm(biz.contacts);
   const S = useTextForm();
 
-  const { mutation } = useBizMutation(
-    biz.id,
-    queryKeys.user.own(user_id).queryKey,
-  );
+  const { mutation } = useBizMutation(biz.id, queryKeys.user());
 
   const { mutation: con_mutation } = useBizContactMutation(
     biz.id,
-    queryKeys.user.own(user_id).queryKey,
+    queryKeys.user(),
   );
 
-  const diffContacts = useMemo<(BizContact | BizContactPayload)[]>(() => {
+  const isContactDiff = useMemo<{
+    state: boolean;
+    data: (BizContact | BizContactPayload)[];
+  }>(() => {
+    let bool: boolean = false;
     const array: (BizContact | BizContactPayload)[] = [];
+
+    if (biz.contacts.length !== C.contacts.length) bool = true;
     C.contacts.map((c) => {
       const found = biz.contacts.some(
         (item) => item.value === c.value && item.sort === c.sort,
       );
       if (!found) array.push(c);
     });
-    return array;
+    if (array.length !== 0) {
+      bool = true;
+    }
+    return { state: bool, data: array };
   }, [C.contacts, biz.contacts]);
+
+  const diffSubjects = useMemo<string[]>(() => {
+    const array: string[] = [];
+    S.data.map((c) => {
+      const found = biz.subjects.some((item) => item);
+      if (!found) array.push(c);
+    });
+    return array;
+  }, [S.data, biz.subjects]);
 
   const onSaveJuso = useCallback(() => {}, []);
   const onSaveCon = useCallback(async () => {
     if (C.contacts.length === 0) return a("연락처를 추가해주세요.", A.handler);
-    if (diffContacts.length === 0) return a("변경사항이 없습니다.");
     try {
       const updatedContacts = await con_mutation.mutateAsync({
         action: "put",
-        payload: diffContacts,
+        payload: C.contacts,
       });
-      console.log(updatedContacts);
     } catch (error) {
-      if (error instanceof Error) return a(error.message);
+      if (error instanceof Error) {
+        switch (error.message) {
+          case `duplicate key value violates unique constraint "biz_contact_biz_id_value_key"`:
+            return a("이미 추가한 연락처입니다.");
+        }
+      }
     }
-  }, [con_mutation, C, diffContacts, A.handler]);
+  }, [con_mutation, C, A.handler]);
 
   const onSaveSub = useCallback(() => {}, []);
 
@@ -96,7 +114,7 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
       </A.Trigger>
       <div className="space-y-2">
         <C.Component />
-        {diffContacts.length > 0 && (
+        {isContactDiff.state && (
           <div className="flex justify-end" onClick={onSaveCon}>
             <Button isPrimary className="p-1 text-xs h-auto">
               저장
@@ -106,11 +124,13 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
       </div>
       <div className="space-y-2">
         <S.Trigger title="교습과목" />
-        <div className="flex justify-end" onClick={onSaveSub}>
-          <Button isPrimary className="p-1 text-xs h-auto">
-            저장
-          </Button>
-        </div>
+        {diffSubjects.length > 0 && (
+          <div className="flex justify-end" onClick={onSaveSub}>
+            <Button isPrimary className="p-1 text-xs h-auto">
+              저장
+            </Button>
+          </div>
+        )}
       </div>
       {A.toggled && (
         <A.Modal>
@@ -158,10 +178,7 @@ function StringSection({
   const { toggled, handler, Trigger } = useToggle();
   const T = useTextInput({ value, validator });
   const { Form, isPending, SubmitArea } = useForm();
-  const { mutation, cacheUser } = useBizMutation(
-    biz_id,
-    queryKeys.user.own(user_id).queryKey,
-  );
+  const { mutation, cacheUser } = useBizMutation(biz_id, queryKeys.user());
   const onSubmit = useCallback(async () => {
     if (T.message) return a("다시 한 번 확인해주세요.", T.focus);
     try {
