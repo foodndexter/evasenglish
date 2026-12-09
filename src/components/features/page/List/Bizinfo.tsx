@@ -10,56 +10,74 @@ import { Biz, BizContact, BizContactPayload } from "@/types";
 import { useJusoForm } from "../../forms";
 import { AiOutlineEdit } from "react-icons/ai";
 import { useCallback, useMemo } from "react";
-import { useBizContactMutation, useBizMutation } from "@/lib/queries/biz";
+import {
+  useBizContactMutation,
+  useBizMutation,
+  useBizSubjectMutation,
+} from "@/lib/queries/biz";
 import queryKeys from "@/lib/queries/queryKeys";
 import { a } from "@/fn";
+import { CgSpinner } from "react-icons/cg";
+import { twMerge } from "tailwind-merge";
 
-const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
+const Bizinfo = ({
+  user_id,
+  isPending,
+  ...biz
+}: Biz & { user_id: string; isPending: boolean }) => {
   const A = useJusoForm(biz.juso);
   const C = useContactForm(biz.contacts);
-  const S = useTextForm();
-
-  const { mutation } = useBizMutation(biz.id, queryKeys.user());
+  const S = useTextForm(biz.subjects);
 
   const { mutation: con_mutation } = useBizContactMutation(
     biz.id,
     queryKeys.user(),
   );
 
-  const isContactDiff = useMemo<{
-    state: boolean;
-    data: (BizContact | BizContactPayload)[];
-  }>(() => {
-    let bool: boolean = false;
-    const array: (BizContact | BizContactPayload)[] = [];
+  const { mutation: sub_mutation } = useBizSubjectMutation(
+    biz.id,
+    queryKeys.user(),
+  );
 
-    if (biz.contacts.length !== C.contacts.length) bool = true;
-    C.contacts.map((c) => {
-      const found = biz.contacts.some(
-        (item) => item.value === c.value && item.sort === c.sort,
-      );
-      if (!found) array.push(c);
-    });
+  const isContactDiff = useMemo<boolean>(() => {
+    let bool: boolean = false;
+
+    const original = biz.contacts;
+    const current = C.contacts;
+
+    if (original.length !== current.length) bool = true;
+    const array: (BizContact | BizContactPayload)[] = current.filter(
+      (contact) =>
+        !original.some(
+          (item) => item.value === contact.value && item.sort === contact.sort,
+        ),
+    );
     if (array.length !== 0) {
       bool = true;
     }
-    return { state: bool, data: array };
+    return bool;
   }, [C.contacts, biz.contacts]);
 
-  const diffSubjects = useMemo<string[]>(() => {
-    const array: string[] = [];
-    S.data.map((c) => {
-      const found = biz.subjects.some((item) => item);
-      if (!found) array.push(c);
-    });
-    return array;
+  const isSubjectDiff = useMemo<boolean>(() => {
+    let bool: boolean = false;
+
+    const original = biz.subjects;
+    const current = S.data;
+
+    if (original.length !== current.length) bool = true;
+    const array: string[] = current.filter(
+      (s) => !original.some((item) => item === s),
+    );
+    if (array.length !== 0) bool = true;
+
+    return bool;
   }, [S.data, biz.subjects]);
 
   const onSaveJuso = useCallback(() => {}, []);
   const onSaveCon = useCallback(async () => {
-    if (C.contacts.length === 0) return a("연락처를 추가해주세요.", A.handler);
+    if (C.contacts.length === 0) return a("연락처를 추가해주세요.", C.handler);
     try {
-      const updatedContacts = await con_mutation.mutateAsync({
+      await con_mutation.mutateAsync({
         action: "put",
         payload: C.contacts,
       });
@@ -71,9 +89,22 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
         }
       }
     }
-  }, [con_mutation, C, A.handler]);
+  }, [con_mutation, C]);
 
-  const onSaveSub = useCallback(() => {}, []);
+  const onSaveSub = useCallback(async () => {
+    if (!isSubjectDiff) return a("변경사항이 없습니다.");
+    if (S.data.length === 0) return a("교습과목을 추가해주세요.", S.handler);
+    try {
+      await sub_mutation.mutateAsync({ action: "put", payload: S.data });
+    } catch (error) {
+      if (error instanceof Error) {
+        switch (error.message) {
+          default:
+            return a(error.message);
+        }
+      }
+    }
+  }, [S, sub_mutation, isSubjectDiff]);
 
   const data = useMemo<StringSectionProps[]>(
     () => [
@@ -102,56 +133,67 @@ const Bizinfo = ({ user_id, ...biz }: Biz & { user_id: string }) => {
     [biz, user_id],
   );
   return (
-    <section className="grid md:mobile:grid-cols-2 gap-2">
-      {data.map((item) => (
-        <StringSection key={item.label} {...item} />
-      ))}
-      <A.Trigger title="사업장 주소" className="justify-between">
-        <p className="line-clamp-1 text-left">
-          {biz.juso.roadAddr + " " + biz.juso.rest}{" "}
-        </p>
-        <AiOutlineEdit />
-      </A.Trigger>
-      <div className="space-y-2">
-        <C.Component />
-        {isContactDiff.state && (
-          <div className="flex justify-end" onClick={onSaveCon}>
-            <Button isPrimary className="p-1 text-xs h-auto">
-              저장
-            </Button>
-          </div>
-        )}
-      </div>
-      <div className="space-y-2">
-        <S.Trigger title="교습과목" />
-        {diffSubjects.length > 0 && (
-          <div className="flex justify-end" onClick={onSaveSub}>
-            <Button isPrimary className="p-1 text-xs h-auto">
-              저장
-            </Button>
-          </div>
-        )}
-      </div>
-      {A.toggled && (
-        <A.Modal>
-          <A.ModalBase>
-            <A.Component {...A.props} cancelHandler={onSaveJuso} />
-          </A.ModalBase>
-        </A.Modal>
+    <section
+      className={twMerge(
+        "grid md:mobile:grid-cols-2 gap-2 border rounded p-2 dark:border-zinc-700 border-zinc-200",
+        isPending && "grid-cols-1",
       )}
-      {C.toggled && (
-        <C.Modal>
-          <C.ModalBase>
-            <C.Form {...C.props} />
-          </C.ModalBase>
-        </C.Modal>
-      )}
-      {S.toggled && (
-        <S.Modal>
-          <S.ModalBase>
-            <S.Component {...S.props} onDone={S.handler} />
-          </S.ModalBase>
-        </S.Modal>
+    >
+      {isPending ? (
+        <CgSpinner className="animate-spin text-2xl text-primary mx-auto my-5" />
+      ) : (
+        <>
+          {data.map((item) => (
+            <StringSection key={item.label} {...item} />
+          ))}
+          <A.Trigger title="사업장 주소" className="justify-between">
+            <p className="line-clamp-1 text-left">
+              {biz.juso.roadAddr + " " + biz.juso.rest}{" "}
+            </p>
+            <AiOutlineEdit />
+          </A.Trigger>
+          <div className="space-y-2">
+            <C.Component />
+            {isContactDiff && (
+              <div className="flex justify-end" onClick={onSaveCon}>
+                <Button isPrimary className="p-1 text-xs h-auto">
+                  저장
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="space-y-2">
+            <S.Trigger title="교습과목" />
+            {isSubjectDiff && (
+              <div className="flex justify-end" onClick={onSaveSub}>
+                <Button isPrimary className="p-1 text-xs h-auto">
+                  저장
+                </Button>
+              </div>
+            )}
+          </div>
+          {A.toggled && (
+            <A.Modal>
+              <A.ModalBase>
+                <A.Component {...A.props} cancelHandler={onSaveJuso} />
+              </A.ModalBase>
+            </A.Modal>
+          )}
+          {C.toggled && (
+            <C.Modal>
+              <C.ModalBase>
+                <C.Form {...C.props} />
+              </C.ModalBase>
+            </C.Modal>
+          )}
+          {S.toggled && (
+            <S.Modal>
+              <S.ModalBase>
+                <S.Component {...S.props} onDone={S.handler} />
+              </S.ModalBase>
+            </S.Modal>
+          )}
+        </>
       )}
     </section>
   );

@@ -8,9 +8,8 @@ export async function PUT(req: Request, { params }: NextParams) {
   const contacts = await req.json();
 
   await bizContactDB.delete().eq("biz_id", biz_id);
-
-  const { data, error } = await bizContactDB
-    .insert(
+  if (contacts.length > 0) {
+    const { error } = await bizContactDB.insert(
       contacts.map(
         ({ value, sort }: { value: string; sort: BizContactSort }) => ({
           value,
@@ -18,10 +17,10 @@ export async function PUT(req: Request, { params }: NextParams) {
           biz_id,
         }),
       ),
-    )
-    .select("*");
+    );
 
-  if (error) return Response.json({ message: error.message }, { status: 501 });
-
-  return Response.json(data);
+    if (error)
+      return Response.json({ message: error.message }, { status: 501 });
+  }
+  return Response.json(contacts);
 }

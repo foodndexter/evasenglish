@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { SelectInput, useSelect } from "./useSelect";
 import { SetFn, TextInput, useTextInput } from "./useTextInput";
 import useToggle from "./useToggle";
@@ -120,6 +120,14 @@ const useContactForm = (payload?: BizContactPayload[]) => {
   const Name = useTextInput();
   const Value = useTextInput();
   const [contacts, setContacts] = useState<BizContactPayload[]>(payload ?? []);
+  useEffect(() => {
+    const fn = () => setContacts(payload ?? []);
+    fn();
+    return () => {
+      fn();
+    };
+  }, [payload]);
+
   const Modal = useToggle();
 
   const props = useMemo(

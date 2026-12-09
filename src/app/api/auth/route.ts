@@ -11,5 +11,11 @@ export async function GET(req: Request) {
   if (error) return Response.json({ message: error.message }, { status: 501 });
   if (!data) return Response.json({ message: "No such user" }, { status: 402 });
 
-  return Response.json(data);
+  return Response.json({
+    ...data,
+    biz: data.biz.map((b) => ({
+      ...b,
+      subjects: b.subjects.map(({ value }: { value: string }) => value),
+    })),
+  });
 }

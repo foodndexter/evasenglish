@@ -90,7 +90,6 @@ export const useBizMutation = (biz_id: string, queryKey: QueryKey) => {
 export const useBizContactMutation = (biz_id: string, queryKey: QueryKey) => {
   const queryClient = useQueryClient();
   const caching = (res: any) => {
-    console.log({ res });
     queryClient.invalidateQueries({ queryKey });
     console.log("caching", queryKey);
   };
@@ -112,6 +111,43 @@ export const useBizContactMutation = (biz_id: string, queryKey: QueryKey) => {
           });
         case "put":
           return await queryFn<BizContact[]>(url, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+      }
+    },
+    onError: (err) => console.log(err.message),
+    onSuccess: caching,
+  });
+
+  return { mutation, caching, queryClient };
+};
+
+export const useBizSubjectMutation = (biz_id: string, queryKey: QueryKey) => {
+  const queryClient = useQueryClient();
+  const caching = (res: any) => {
+    console.log({ res });
+    queryClient.invalidateQueries({ queryKey });
+    console.log("caching", queryKey);
+  };
+
+  const mutation = useMutation({
+    mutationFn: async ({
+      action,
+      payload,
+    }: {
+      action: CRUDAction;
+      payload: string[];
+    }) => {
+      const url = `/api/biz/${biz_id}/subjects`;
+      switch (action) {
+        case "post":
+          return await queryFn<string[]>(url, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+        case "put":
+          return await queryFn<string[]>(url, {
             method: "PUT",
             body: JSON.stringify(payload),
           });

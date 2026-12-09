@@ -5,6 +5,7 @@ import {
   useForm,
   useSelect,
   useTextInput,
+  useToggle,
 } from "@/components";
 // import { useParentStore } from "@/app/zustand/useParentStore";
 import { a, c } from "@/fn";
@@ -80,7 +81,7 @@ const Component = ({
       // const found = parents.find( p => p.id === )
       console.log(parents);
     }
-  }, [isNew, N, R, M, handler, parents, setIsNew, setSelectedParents]);
+  }, [isNew, N, R, M, handler, parents, setIsNew]);
   return (
     <Form onSubmit={onSubmit}>
       {!isNew && parents.length > 0 ? (
@@ -204,6 +205,7 @@ const useParentForm = (p?: { payload?: Parent[]; name?: string }) => {
   const M = useTextInput();
   const S = useSelect();
   const R = useSelect();
+  const Modal = useToggle();
   const [isNew, setIsNew] = useState(false);
   const [selectedParents, setSelectedParents] = useState(p?.payload ?? []);
   const props = useMemo<Props>(
@@ -222,10 +224,12 @@ const useParentForm = (p?: { payload?: Parent[]; name?: string }) => {
     [N, RI, M, S, R, isNew, selectedParents, p],
   );
   return {
-    Component,
+    Form: Component,
     props,
     selectedParents,
     setSelectedParents,
+    Modal,
+    // Form:Parentform
   };
 };
 

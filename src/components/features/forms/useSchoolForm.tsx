@@ -4,16 +4,18 @@ import {
   useForm,
   useSelect,
   useTextInput,
+  useToggle,
 } from "@/components";
 // import { useSchoolStore } from "@/app/zustand";
 import { a, c } from "@/fn";
-import { School } from "@/types";
+import { Organization } from "@/types";
 import { useCallback, useMemo, useState } from "react";
 import { IoTrashOutline } from "react-icons/io5";
+import { SchoolForm } from ".";
 
-const useSchoolForm = (payload?: School[]) => {
+const useSchoolForm = (payload?: Organization[]) => {
   // const schools = useSchoolStore((s) => s.schools);
-  const schools: School[] = [];
+  const schools: Organization[] = [];
   const S = useSelect({});
   const SL = useSelect({});
   const L = useTextInput({});
@@ -21,7 +23,7 @@ const useSchoolForm = (payload?: School[]) => {
   type Props = { S: SelectInput; L: TextInput; SL: SelectInput };
   const props = useMemo<Props>(() => ({ S, L, SL }), [S, L, SL]);
 
-  const [selectedSchools, setSelectedSchools] = useState<School[]>(
+  const [selectedSchools, setSelectedSchools] = useState<Organization[]>(
     payload ?? [],
   );
 
@@ -115,7 +117,15 @@ const useSchoolForm = (payload?: School[]) => {
     },
     [schools, Form, selectedSchools],
   );
-  return { Component, props, selectedSchools, setSelectedSchools };
+  const Modal = useToggle();
+  return {
+    Component,
+    props,
+    selectedSchools,
+    setSelectedSchools,
+    Modal,
+    Form: SchoolForm,
+  };
 };
 
 export default useSchoolForm;

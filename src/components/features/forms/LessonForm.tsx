@@ -11,14 +11,11 @@ import { useCallback } from "react";
 type Props = {
   cancelHandler: () => void;
   payload?: Lesson;
-  biz: Biz | null;
+  biz: Biz;
 };
 
 const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
-  const { mutation } = useLessonMutation(
-    biz!.id,
-    queryKeys.lesson.list(biz!.id).queryKey,
-  );
+  const { mutation } = useLessonMutation(biz.id, queryKeys.lessons(biz.id));
   const { Form, SubmitArea, handler, isPending } = useForm();
 
   const Sort = useSelect({
@@ -52,9 +49,13 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
     if (Length.message) return a(Length.message, Length.showPicker);
     if (Name.message) return a(Name.message, Name.focus);
     if (Price.message) return a(Price.message, Price.focus);
+    if (Sub.message) {
+      if (confirm(`수강과목을 [${biz.subjects[0]}]으로 하시겠습니까?`)) {
+      }
+    }
 
     handler(async () => {
-      const p: LessonPayload = {
+      let p: LessonPayload = {
         sort: Sort.value as LessonSort,
         countPerWeek: parseInt(Count.value),
         lengthPerLesson: parseInt(Length.value),
@@ -62,33 +63,44 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
         name: Name.value,
         subject: Sub.value,
       };
-
-      if (payload) {
-        // await useLessonStore.getState().put({ ...payload, ...p });
-        await mutation.mutateAsync({
-          action: "put",
-          payload: { ...payload, ...p },
-        });
-        a("수정되었습니다.", cancelHandler);
-        return;
+      if (Sub.message) {
+        if (confirm(`수강과목을 [${biz.subjects[0]}]으로 하시겠습니까?`)) {
+          p = { ...p, subject: biz.subjects[0] };
+        } else return Sub.showPicker();
       }
-      await mutation.mutateAsync({
-        action: "post",
-        payload: [p as LessonPayload],
-      });
-      c(
-        "추가되었습니다. 계속해서 클래스를 추가하시겠습니까?",
-        () => {
-          Sort.setValue("");
-          Count.setValue("");
-          Length.setValue("");
-          Name.setValue("");
-          Sub.setValue(biz?.subjects[0] ?? "");
-          Price.setValue("");
-          Sort.showPicker();
-        },
-        cancelHandler,
-      );
+
+      try {
+        if (payload) {
+          // await useLessonStore.getState().put({ ...payload, ...p });
+          await mutation.mutateAsync({
+            action: "put",
+            payload: { ...payload, ...p },
+          });
+          a("수정되었습니다.", cancelHandler);
+          return;
+        }
+        await mutation.mutateAsync({
+          action: "post",
+          payload: [p as LessonPayload],
+        });
+        c(
+          "추가되었습니다. 계속해서 클래스를 추가하시겠습니까?",
+          () => {
+            Sort.setValue("");
+            Count.setValue("");
+            Length.setValue("");
+            Name.setValue("");
+            Sub.setValue(biz?.subjects[0] ?? "");
+            Price.setValue("");
+            Sort.showPicker();
+          },
+          cancelHandler,
+        );
+      } catch (error) {
+        if (error instanceof Error) {
+          a(error.message);
+        }
+      }
     });
   }, [
     Name,

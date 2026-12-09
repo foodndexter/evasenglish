@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import useForm from "./useForm";
 import { SetFn, TextInput, useTextInput } from "./useTextInput";
 import Button from "./Button";
@@ -76,9 +76,20 @@ const Component = ({ Text, data, setData, onDone }: Props) => {
     </Form>
   );
 };
-const useTextForm = () => {
+const useTextForm = (payload?: string[]) => {
   const Text = useTextInput();
   const [data, setData] = useState<string[]>([]);
+  useEffect(() => {
+    const fn = () => {
+      console.log(payload);
+      setData(payload ?? []);
+    };
+
+    fn();
+    return () => {
+      fn();
+    };
+  }, [payload]);
   const props = useMemo(() => ({ Text, data, setData }), [Text, data]);
   const id = useId();
   const Modal = useToggle();

@@ -26,19 +26,19 @@ const AuthProvider = async ({ children }: React.PropsWithChildren) => {
   });
 
   //! second query
-  await queryClient.query({
-    queryKey: [user_id, "user"],
-    queryFn: async () => {
-      if (!user_id) throw new Error("Need to login");
-      const { data, error } = await userDB
-        .select(loginSelectQuery)
-        .eq("id", user_id)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (!data) throw new Error("No such user");
-      return data;
-    },
-  });
+  // await queryClient.query({
+  //   queryKey: [user_id, "user"],
+  //   queryFn: async () => {
+  //     if (!user_id) throw new Error("Need to login");
+  //     const { data, error } = await userDB
+  //       .select(loginSelectQuery)
+  //       .eq("id", user_id)
+  //       .maybeSingle();
+  //     if (error) throw new Error(error.message);
+  //     if (!data) throw new Error("No such user");
+  //     return data;
+  //   },
+  // });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

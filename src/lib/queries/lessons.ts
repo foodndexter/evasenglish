@@ -1,11 +1,6 @@
 import { Lesson, LessonPayload } from "@/types";
 import { CRUD } from "./user";
-import {
-  QueryKey,
-  queryOptions,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { QueryKey, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MutationProps } from "./biz";
 
 export function getBizCRUDfn<T, TPayload>(url: string): CRUD<T, TPayload> {
@@ -65,33 +60,7 @@ export function getBizCRUDfn<T, TPayload>(url: string): CRUD<T, TPayload> {
 }
 
 export const lessonFn = (biz_id?: string | null) =>
-  getBizCRUDfn<Lesson, LessonPayload>(`/api/biz/${biz_id}/lesson`);
-
-export const lessonKeys = {
-  //   all: ["lessons"] as const,
-
-  list: (biz_id?: string | null) => ["lessons", biz_id, "list"] as const,
-
-  single: (biz_id: string, lesson_id: string) =>
-    ["lessons", biz_id, "detail", lesson_id] as const,
-};
-
-export const lessonQueries = {
-  list: (biz_id?: string | null) =>
-    queryOptions({
-      queryKey: lessonKeys.list(biz_id),
-      queryFn: () => lessonFn(biz_id).read(),
-      enabled: !!biz_id,
-      staleTime: 1000 * 60 * 5,
-    }),
-
-  single: (biz_id: string, lesson_id: string) =>
-    queryOptions({
-      queryKey: lessonKeys.single(biz_id, lesson_id),
-      queryFn: () => lessonFn(lesson_id),
-      enabled: !!biz_id && !!lesson_id,
-    }),
-};
+  getBizCRUDfn<Lesson, LessonPayload>(`/api/biz/${biz_id}/lessons`);
 
 export const useLessonMutation = (biz_id: string, queryKey: QueryKey) => {
   const queryClient = useQueryClient();

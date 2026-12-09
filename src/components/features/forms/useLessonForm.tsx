@@ -1,10 +1,17 @@
 "use client";
 
-import { SelectInput, SetFn, useForm, useSelect } from "@/components";
+import {
+  SelectInput,
+  SetFn,
+  useForm,
+  useSelect,
+  useToggle,
+} from "@/components";
 // import { useLessonStore } from "@/app/zustand";
 import { Lesson } from "@/types";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { IoTrashOutline } from "react-icons/io5";
+import LessonForm from "./LessonForm";
 
 type Props = {
   L: SelectInput;
@@ -67,15 +74,28 @@ const Component = ({ L, selectedLessons, setSelectedLessons }: Props) => {
   );
 };
 
-export default function useLessonForm(p?: { payload?: Lesson[] }) {
-  const [selectedLessons, setSelectedLessons] = useState<Lesson[]>(
-    p?.payload ?? [],
-  );
+export default function useLessonForm(payload?: Lesson[]) {
+  const Modal = useToggle();
+  const [selectedLessons, setSelectedLessons] = useState<Lesson[]>([]);
+  useEffect(() => {
+    const fn = () => payload ?? [];
+    fn();
+    return () => {
+      fn();
+    };
+  }, [payload]);
   const L = useSelect();
   const props = useMemo<Props>(
     () => ({ L, selectedLessons, setSelectedLessons }),
     [L, selectedLessons],
   );
 
-  return { Component, selectedLessons, props, setSelectedLessons };
+  return {
+    Component,
+    selectedLessons,
+    props,
+    setSelectedLessons,
+    Modal,
+    Form: LessonForm,
+  };
 }
