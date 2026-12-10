@@ -4,9 +4,10 @@ import { IoTriangle } from "react-icons/io5";
 import { twMerge } from "tailwind-merge";
 import { Filter, FilterType } from ".";
 import { useQuery } from "@tanstack/react-query";
-import queryKeys, { BizData } from "@/lib/queries/queryKeys";
 import { CgSpinner } from "react-icons/cg";
 import StudentTR from "./StudentTR";
+import { bizQuery } from "@/lib/queries/client.query";
+import { BizData } from "@/lib/queries/biz";
 
 type Props = {
   state: Filter;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 const Body = ({ biz, state, dispatch }: Props) => {
-  const { data, isPending, error } = useQuery(queryKeys.biz.bizWithAll(biz.id));
+  const { data, isPending, error } = useQuery(bizQuery(biz.id));
 
   getStudent(data);
   return (
@@ -68,9 +69,7 @@ const Body = ({ biz, state, dispatch }: Props) => {
             </td>
           </tr>
         ) : (
-          <>
-            <StudentTR /> <StudentTR />
-          </>
+          <StudentTR />
         )}
       </tbody>
     </table>

@@ -21,7 +21,13 @@ const AuthProvider = async ({ children }: React.PropsWithChildren) => {
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (!data) throw new Error("No such user");
-      return data;
+      return {
+        ...data,
+        biz: data.biz.map((b) => ({
+          ...b,
+          subjects: b.subjects.map(({ value }: { value: string }) => value),
+        })),
+      };
     },
   });
 

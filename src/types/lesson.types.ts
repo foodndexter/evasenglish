@@ -34,20 +34,20 @@ export type LessonCount = z.infer<typeof lessonCountSchema>;
 export const lessonSchema = z.object({
   name: z.string(),
   id: z.string(),
-  createdAt: z.number(),
-  updatedAt: z.number(),
+  created_at: z.number(),
+  updated_at: z.number(),
   sort: lessonSortSchema,
-  countPerWeek: z.number(),
-  lengthPerLesson: z.number(),
-  price: z.number(),
+  count_per_week: z.number(),
+  length_per_lesson: z.number(),
+  price_per_month: z.number(),
   subject: z.string(),
 });
 
 export type Lesson = z.infer<typeof lessonSchema>;
 
 export const lessonPayloadSchema = lessonSchema.omit({
-  createdAt: true,
-  updatedAt: true,
+  created_at: true,
+  updated_at: true,
   id: true,
 });
 

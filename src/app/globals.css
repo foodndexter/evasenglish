@@ -30,7 +30,7 @@ body {
 }
 
 .border-border {
-  @apply border-zinc-200 dark:border-zinc-700 border;
+  @apply border-zinc-200 dark:border-zinc-700;
 }
 
 @keyframes emerge {

@@ -14,8 +14,10 @@ export async function GET(req: Request, { params }: NextParams) {
 
   const { data, error } = await lessonDB
     .select("*, user_biz!inner(user_id)")
-    .eq("id", biz_id)
+    .eq("biz_id", biz_id)
     .eq("user_biz.user_id", user_id);
+
+  // const l = await lessonDB.select('*').eq('')
   if (error) return Response.json({ message: error.message }, { status: 501 });
 
   return Response.json(data);

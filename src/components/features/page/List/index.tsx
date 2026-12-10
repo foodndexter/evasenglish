@@ -10,6 +10,7 @@ import { userQuery } from "@/lib/queries/client.query";
 
 const AdminPage = ({ user_id }: { user_id: string }) => {
   const { data, isPending, error } = useQuery(userQuery());
+
   const B = useSelect({ value: data?.biz?.[0]?.id });
   const biz = useMemo<Biz | null>(() => {
     return data?.biz?.find((b) => b.id === B.value) ?? null;

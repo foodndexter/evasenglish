@@ -23,7 +23,7 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
     validator: (v) => lengthValidator(v, "분류를 선택해주세요."),
   });
   const Sub = useSelect({
-    // value: payload?.subject ?? biz?.subjects[0],
+    value: payload?.subject ?? biz?.subjects[0],
     validator: (v) => lengthValidator(v, "수강과목을 선택해주세요."),
   });
   const Name = useTextInput({
@@ -31,15 +31,15 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
     validator: (v) => lengthValidator(v, "클래스 이름을 입력해주세요."),
   });
   const Length = useSelect({
-    value: payload?.lengthPerLesson.toString(),
+    value: payload?.length_per_lesson.toString(),
     validator: (v) => lengthValidator(v, "수업 시간을 선택해주세요."),
   });
   const Price = useTextInput({
-    value: payload?.price.toString(),
+    value: payload?.price_per_month.toString(),
     validator: (v) => lengthValidator(v, "클래스 수업료를 입력해주세요."),
   });
   const Count = useSelect({
-    value: payload?.countPerWeek.toString(),
+    value: payload?.count_per_week.toString(),
     validator: (v) => lengthValidator(v, "수업 횟수를 선택해주세요."),
   });
 
@@ -57,9 +57,9 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
     handler(async () => {
       let p: LessonPayload = {
         sort: Sort.value as LessonSort,
-        countPerWeek: parseInt(Count.value),
-        lengthPerLesson: parseInt(Length.value),
-        price: parseInt(Price.value),
+        count_per_week: parseInt(Count.value),
+        length_per_lesson: parseInt(Length.value),
+        price_per_month: parseInt(Price.value),
         name: Name.value,
         subject: Sub.value,
       };
@@ -149,7 +149,9 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
             title: `${(i + 1) * 5}분`,
           }))}
           label={{ children: "시간/분" }}
-          onSubmitEditing={Name.focus}
+          onSubmitEditing={() =>
+            Sub.message ? Sub.showPicker() : Name.focus()
+          }
         />
       </div>
       <div className="flex gap-2">
@@ -157,6 +159,7 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
           {...Sub.props}
           data={biz.subjects.map((value) => ({ value, title: value }))}
           label={{ children: "수강과목" }}
+          onSubmitEditing={Name.focus}
         />
         <Name.Component
           {...Name.props}
@@ -168,7 +171,7 @@ const LessonForm = ({ cancelHandler, payload, biz }: Props) => {
         <Price.Component
           {...Price.props}
           label={{ children: "클래스 수업료" }}
-          placeholder={payload?.price.toFixed().toString()}
+          placeholder={payload?.price_per_month.toFixed().toString()}
         />
       </div>
       <SubmitArea isPending={isPending} onCancel={onCancel} />

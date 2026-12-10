@@ -8,10 +8,10 @@ import { useCallback, useMemo, useReducer } from "react";
 import { bizQueries, useBizMutation } from "@/lib/queries/biz";
 import { a } from "@/fn";
 import { Biz } from "@/types";
-import queryKeys from "@/lib/queries/queryKeys";
+import { userQuery } from "@/lib/queries/client.query";
 
 const Home = ({ user_id }: { user_id: string }) => {
-  const { data, isPending } = useQuery(queryKeys.user.own(user_id));
+  const { data, isPending } = useQuery(userQuery());
   const B = useSelect();
 
   const biz = useMemo<Biz | null>(() => {

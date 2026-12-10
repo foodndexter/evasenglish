@@ -1,39 +1,39 @@
 "use client";
 
-import { useAuthStore } from "@/zustand";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { PropsWithChildren, Suspense, useEffect, useState } from "react";
+import {
+  isServer,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { PropsWithChildren, Suspense } from "react";
+
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 30,
+      },
+    },
+  });
+}
+
+let browserQueryClient: QueryClient | undefined;
+
+function getQueryClient() {
+  if (isServer) {
+    return makeQueryClient();
+  }
+
+  return (browserQueryClient ??= makeQueryClient());
+}
 
 const AppProvider = ({ children }: PropsWithChildren) => {
-  const [initialized, setInitialized] = useState(false);
-
-  const { user, handler, init } = useAuthStore();
-  useEffect(() => {
-    const fn = async () => {
-      try {
-        setInitialized(false);
-        const res = await fetch("/api/auth");
-        const data = await res.json();
-
-        if (!res.ok) {
-          return console.warn(data.message);
-        }
-        handler(data.user);
-      } finally {
-        init();
-      }
-    };
-    fn();
-    return () => {
-      fn();
-    };
-  }, [handler, init]);
+  const queryClient = getQueryClient();
 
   return (
     <Suspense fallback={<>Loading...</>}>
-      <QueryClientProvider client={new QueryClient()}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </Suspense>
   );
 };

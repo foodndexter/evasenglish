@@ -20,6 +20,7 @@ export const lessonQuery = (biz_id: string) =>
     queryKey: queryKeys.lessons(biz_id),
     queryFn: async () => await queryFn<Lesson[]>(`/api/biz/${biz_id}/lessons`),
   });
+
 export const organizationQuery = (biz_id: string) =>
   queryOptions({
     queryKey: queryKeys.organizations(biz_id),

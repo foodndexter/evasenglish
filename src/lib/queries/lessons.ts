@@ -64,7 +64,10 @@ export const lessonFn = (biz_id?: string | null) =>
 
 export const useLessonMutation = (biz_id: string, queryKey: QueryKey) => {
   const queryClient = useQueryClient();
-  const caching = () => queryClient.invalidateQueries({ queryKey });
+  const caching = async (data: any) => {
+    console.log(data);
+    await queryClient.invalidateQueries({ queryKey });
+  };
   const mutation = useMutation({
     mutationFn: async ({
       action,

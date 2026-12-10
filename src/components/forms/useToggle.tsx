@@ -56,12 +56,16 @@ export default function useToggle() {
         </div>
         <span
           className="absolute top-0 left-0 size-full -z-1"
-          onClick={() => setToggled(false)}
+          onClick={() => {
+            console.log("close");
+            setToggled(false);
+          }}
         />
       </>
     ),
     [toggled],
   );
+
   const Modal = useCallback(
     (props: React.ComponentProps<"div">) => (
       <div
