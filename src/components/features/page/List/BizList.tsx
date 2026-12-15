@@ -75,7 +75,7 @@ const BizList = ({ user_id, ...biz }: Biz & { user_id: string }) => {
         children: O.Modal.toggled && (
           <O.Modal.Modal>
             <O.Modal.ModalBase>
-              <O.Form cancelHandler={O.Modal.handler} />
+              <O.Form cancelHandler={O.Modal.handler} isAdmin />
             </O.Modal.ModalBase>
           </O.Modal.Modal>
         ),

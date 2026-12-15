@@ -14,20 +14,27 @@ const AuthProvider = async ({ children }: React.PropsWithChildren) => {
   await queryClient.query({
     queryKey: ["user"],
     queryFn: async () => {
-      if (!user_id) throw new Error("Need to login");
-      const { data, error } = await userDB
-        .select(loginSelectQuery)
-        .eq("id", user_id)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (!data) throw new Error("No such user");
-      return {
-        ...data,
-        biz: data.biz.map((b) => ({
-          ...b,
-          subjects: b.subjects.map(({ value }: { value: string }) => value),
-        })),
-      };
+      try {
+        if (!user_id) throw new Error("Need to login");
+        const { data, error } = await userDB
+          .select(loginSelectQuery)
+          .eq("id", user_id)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error("No such user");
+        return {
+          ...data,
+          biz: data.biz.map((b) => ({
+            ...b,
+            subjects: b.subjects.map(({ value }: { value: string }) => value),
+          })),
+        };
+      } catch (error) {
+        if (error instanceof Error) {
+          console.log(error.message);
+        }
+        return null;
+      }
     },
   });
 

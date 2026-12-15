@@ -17,6 +17,7 @@ import { isEmail, mobileValidator, passwordValidator } from "@/validators";
 import { useJusoForm } from "../../../components/features";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/zustand";
+import { useQueryClient } from "@tanstack/react-query";
 
 const AuthForm = () => {
   const isSignup = useToggle();
@@ -70,6 +71,7 @@ const AuthForm = () => {
     });
   }, [handler, Email, Password, isSignup, router]);
 
+  const queryClient = useQueryClient();
   const onSignup = useCallback(() => {
     if (Email.message) return a(Email.message, Email.focus);
     if (Password.message) return a(Password.message, Password.focus);
@@ -93,7 +95,8 @@ const AuthForm = () => {
             name: Name.value,
           });
 
-          useAuthStore.getState().handler(user);
+          // useAuthStore.getState().handler(user);
+          await queryClient.invalidateQueries({ queryKey: ["user"] });
           router.push("/");
         } catch (error) {
           if (error instanceof Error) {
@@ -114,6 +117,7 @@ const AuthForm = () => {
     }
     fn();
   }, [
+    queryClient,
     Email,
     Password,
     handler,

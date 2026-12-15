@@ -26,6 +26,7 @@ const Body = ({ biz, state, dispatch }: Props) => {
   const { data, isPending, error } = useQuery(bizQuery(biz.id));
 
   getStudent(data);
+  console.log(heads.length - 1);
   return (
     <table className="w-full">
       <thead className="w-full">
@@ -35,7 +36,7 @@ const Body = ({ biz, state, dispatch }: Props) => {
               key={h}
               className={twMerge(
                 "border",
-                `w-1/4 md:mobile:w-1/${(heads.length - 1) * 2}`,
+                `w-1/${(heads.length - 1) * 2}`,
                 i === 0 && "w-1/2 md:mobile:w-1/2",
               )}
             >

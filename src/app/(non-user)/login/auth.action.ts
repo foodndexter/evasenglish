@@ -64,7 +64,7 @@ export async function signupAction(props: UserPayload) {
   let payload = { ...props };
   if (payload.password) {
     const password = await bcrypt.hash(payload.password, 10);
-    payload.password = password;
+    payload = { ...payload, password };
   }
 
   const cookieStore = await cookies();

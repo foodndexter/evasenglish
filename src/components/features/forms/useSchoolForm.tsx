@@ -13,7 +13,7 @@ import { useCallback, useMemo, useState } from "react";
 import { IoTrashOutline } from "react-icons/io5";
 import { SchoolForm } from ".";
 
-const useSchoolForm = (payload?: Organization[]) => {
+const useSchoolForm = (payload?: { organizations?: Organization[] }) => {
   // const schools = useSchoolStore((s) => s.schools);
   const schools: Organization[] = [];
   const S = useSelect({});
@@ -24,7 +24,7 @@ const useSchoolForm = (payload?: Organization[]) => {
   const props = useMemo<Props>(() => ({ S, L, SL }), [S, L, SL]);
 
   const [selectedSchools, setSelectedSchools] = useState<Organization[]>(
-    payload ?? [],
+    payload?.organizations ?? [],
   );
 
   const Component = useCallback(

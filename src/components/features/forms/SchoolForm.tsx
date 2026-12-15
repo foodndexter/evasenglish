@@ -25,6 +25,8 @@ const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
       lengthValidator(value, "학교/직장 이름을 입력해주세요."),
   });
 
+  const { mutation } = useOrganizationMutation;
+
   const onSubmit = useCallback(() => {
     if (Sort.message) return a(Sort.message, Sort.focus);
     if (Name.message) return a(Name.message, Name.focus);
