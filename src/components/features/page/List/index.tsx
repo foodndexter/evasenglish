@@ -31,7 +31,7 @@ const AdminPage = ({ user_id }: { user_id: string }) => {
           <Bizinfo {...biz} user_id={user_id} isPending={isPending} />
         )}
       </header>
-      {B.value.length > 0 && biz && <BizList {...biz} user_id={user_id} />}
+      {B.value.length > 0 && biz && <BizList {...biz} />}
     </>
   );
 };

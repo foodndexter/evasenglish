@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 const HomePage = async () => {
   const user_id = (await headers()).get("x-user-id");
   if (!user_id) return redirect("/login");
-  return <Home user_id={user_id} />;
+  return (
+    <main className="space-y-2">
+      <Home user_id={user_id} />
+    </main>
+  );
 };
 
 export default HomePage;

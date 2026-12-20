@@ -33,7 +33,7 @@ export type InputProps = {
   messageShown?: boolean;
   resetHidden?: boolean;
   ResetIcon?: IconType;
-  onReset?: () => void;
+  onReset?: (value: string) => void;
 };
 
 type Props = InputProps & ComponentProps<"input">;
@@ -89,7 +89,7 @@ function Component({
             )}
             onClick={() => {
               setValue("");
-              if (onReset) onReset();
+              if (onReset) onReset((props?.value as string) ?? "");
             }}
           >
             {ResetIcon ? <ResetIcon /> : <IoCloseCircle />}

@@ -1,13 +1,14 @@
-import { Biz } from "@/types";
+import { Biz, Student } from "@/types";
 import { ActionDispatch } from "react";
 import { IoTriangle } from "react-icons/io5";
 import { twMerge } from "tailwind-merge";
 import { Filter, FilterType } from ".";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { CgSpinner } from "react-icons/cg";
 import StudentTR from "./StudentTR";
-import { bizQuery } from "@/lib/queries/client.query";
-import { BizData } from "@/lib/queries/biz";
+import { bizQuery, studentQuery } from "@/lib/queries/client.query";
+import { BizData, queryFn } from "@/lib/queries/biz";
+import queryKeys from "@/lib/queries/queryKeys";
 
 type Props = {
   state: Filter;
@@ -22,58 +23,79 @@ type Props = {
   biz: Biz;
 };
 
+type Data = {
+  hasNextPage: boolean;
+  students: Student[];
+  currentPage: number;
+  count: number;
+};
 const Body = ({ biz, state, dispatch }: Props) => {
-  const { data, isPending, error } = useQuery(bizQuery(biz.id));
+  const { data, isPending, error, refetch } = useInfiniteQuery<Data>({
+    initialPageParam: 1,
+    getNextPageParam: () => null,
+    queryKey: queryKeys.students(biz.id),
+    queryFn: async ({ pageParam }): Promise<Data> => {
+      const data = (await queryFn(
+        `/api/biz/${biz.id}/students?page=${pageParam}`,
+      )) as Data;
 
-  getStudent(data);
-  console.log(heads.length - 1);
+      // const data = await res.json();
+
+      return data;
+    },
+  });
+
+  // getStudent(data);
   return (
-    <table className="w-full">
-      <thead className="w-full">
-        <tr className="border border-primary w-full">
-          {heads.map((h, i) => (
-            <td
-              key={h}
-              className={twMerge(
-                "border",
-                `w-1/${(heads.length - 1) * 2}`,
-                i === 0 && "w-1/2 md:mobile:w-1/2",
-              )}
-            >
-              <button
-                className="justify-center w-full font-bold items-center gap-2"
-                onClick={() => dispatch({ type: h })}
-              >
-                {h}
-                {h === state.type && (
-                  <IoTriangle
-                    className={twMerge(
-                      "text-xs opacity-30",
-                      state.value === "dscd" && "rotate-180",
-                    )}
-                  />
+    <>
+      <button onClick={async () => await refetch()}>refetch</button>
+      <table className="w-full border">
+        <thead className="w-full">
+          <tr className="border border-primary w-full">
+            {heads.map((h, i) => (
+              <td
+                key={h}
+                className={twMerge(
+                  "border",
+                  `w-1/${(heads.length - 1) * 2}`,
+                  i === 0 && "w-1/2 md:mobile:w-1/2",
                 )}
-              </button>
-            </td>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {isPending || error ? (
-          <tr>
-            <td className="border py-10 text-center font-bold" colSpan={1000}>
-              {isPending ? (
-                <CgSpinner className="mx-auto animate-spin text-2xl text-primary" />
-              ) : (
-                "ERROR: " + error?.message
-              )}
-            </td>
+              >
+                <button
+                  className="justify-center w-full font-bold items-center gap-2"
+                  onClick={() => dispatch({ type: h })}
+                >
+                  {h}
+                  {h === state.type && (
+                    <IoTriangle
+                      className={twMerge(
+                        "text-xs opacity-30",
+                        state.value === "dscd" && "rotate-180",
+                      )}
+                    />
+                  )}
+                </button>
+              </td>
+            ))}
           </tr>
-        ) : (
-          <StudentTR />
-        )}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {isPending || error ? (
+            <tr>
+              <td className="border py-10 text-center font-bold" colSpan={1000}>
+                {isPending ? (
+                  <CgSpinner className="mx-auto animate-spin text-2xl text-primary" />
+                ) : (
+                  "ERROR: " + error?.message
+                )}
+              </td>
+            </tr>
+          ) : (
+            <StudentTR />
+          )}
+        </tbody>
+      </table>
+    </>
   );
 };
 

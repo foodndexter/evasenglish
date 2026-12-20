@@ -19,22 +19,22 @@ export const studentEntitySchema = z.object({
   name: z.string(),
   id: z.string(),
   dob: z.number(),
-  createdAt: z.number(),
-  updatedAt: z.number(),
+  created_at: z.number(),
+  updated_at: z.number(),
   mobile: z.string().length(11),
   lessons: z.array(z.string()),
   schools: z.array(
     organizationSchema.pick({ description: true }).extend({ id: z.string() }),
   ),
   parents: z.array(z.string()),
-  enrolledAt: z.number(),
-  dischargedAt: z.number().nullable(),
+  enrolled_at: z.number(),
+  discharged_at: z.number().nullable(),
   payments: z.array(z.string()),
   memos: z.array(z.string()),
-  isPinned: z.number().nullable(),
-  serialNo: z.string(),
-  address: jusoSchema.nullable(),
-  paymentDate: z.number().min(1).max(31),
+  is_pinned: z.number().nullable(),
+  serial_no: z.string(),
+  juso: jusoSchema.nullable(),
+  payment_date: z.number().min(1).max(31),
 });
 
 export type StudentEntity = z.infer<typeof studentEntitySchema>;
@@ -64,15 +64,19 @@ export const studentPayloadSchema = studentEntitySchema
     parents: true,
     payments: true,
     memos: true,
-    createdAt: true,
-    updatedAt: true,
+    created_at: true,
+    updated_at: true,
     id: true,
-    serialNo: true,
+    serial_no: true,
   })
   .extend({
     lessons: z.array(lessonSchema),
     schools: z.array(organizationSchema),
-    parents: z.array(parentSchema),
+    parents: z.array(
+      parentSchema.or(
+        parentPayloadSchema.extend({ id: z.string().optional() }),
+      ),
+    ),
     memos: z.array(memoPayloadSchema),
   });
 

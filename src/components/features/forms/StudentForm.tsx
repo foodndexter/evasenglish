@@ -2,21 +2,23 @@
 
 import { useForm, useSelect, useTextInput } from "@/components";
 import { a, c } from "@/fn";
-import { Student, StudentPayload } from "@/types";
+import { Biz, Student, StudentPayload } from "@/types";
 import { getDateInputValue, lengthValidator } from "@/utils";
 import { useCallback, useState } from "react";
 import useJusoForm from "./JusoForm";
-import useSchoolForm from "./useSchoolForm";
+import useOrganizationForm from "./useSchoolForm";
 import useLessonForm from "./useLessonForm";
 import useParentForm from "./useParentForm";
 import useMemoForm from "./MemoForm";
+import useStudentMutation from "@/lib/queries/useStudentMutation";
 // import { useStudentStore } from "@/app/zustand";
 
 type Props = {
   payload?: Student;
   cancelHandler: () => void;
+  biz: Biz;
 };
-const StudentForm = ({ cancelHandler, payload }: Props) => {
+const StudentForm = ({ cancelHandler, payload, biz }: Props) => {
   const [students, setStudents] = useState<StudentPayload[]>([]);
 
   const Name = useTextInput({
@@ -34,9 +36,9 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
 
   const Add = useJusoForm();
   const [addSkipped, setAddSkipped] = useState(false);
-  const S = useSchoolForm();
-  const L = useLessonForm();
-  const P = useParentForm({ name: Name.value });
+  const S = useOrganizationForm({ biz });
+  const L = useLessonForm({ biz });
+  const P = useParentForm({ name: Name.value, biz });
 
   const EA = useTextInput({
     value: getDateInputValue(payload?.enrolledAt ?? new Date().getTime()),
@@ -51,6 +53,7 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
 
   const { Form, SubmitArea, handler, isPending } = useForm();
 
+  const mutation = useStudentMutation(biz);
   const onSubmitBasic = useCallback(() => {
     if (Name.message) return a(Name.message, Name.focus);
     if (Dob.message) return a(Dob.message, Dob.focus);
@@ -63,19 +66,19 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
   }, [Name, Dob, Mobile, Add]);
 
   const onSubmit = useCallback(() => {
-    const payload: StudentPayload = {
-      address: Add.props.juso,
-      dischargedAt: null,
+    const newStudent: StudentPayload = {
+      juso: Add.props.juso,
+      discharged_at: null,
       dob: new Date(Dob.value).getTime(),
-      enrolledAt: new Date(EA.value).getTime(),
+      enrolled_at: new Date(EA.value).getTime(),
       isPinned: null,
       lessons: L.selectedLessons,
       memos: M.memos,
       mobile: Mobile.value,
       name: Name.value,
-      parents: P.selectedParents,
+      parents: [...P.selectedParents, ...P.data],
       paymentDate: parseInt(PD.value),
-      schools: S.selectedSchools,
+      schools: S.selectedOrganizations,
     };
 
     if (Name.message) return a(Name.message, Name.focus);
@@ -83,9 +86,9 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
     if (Mobile.message) return a(Mobile.message, Mobile.focus);
 
     const fn = () => {
-      if (lengthValidator(P.selectedParents))
+      if (lengthValidator(P.selectedParents) && lengthValidator(P.data))
         return a("보호자를 선택해주세요.", P.props.S.showPicker);
-      if (lengthValidator(S.selectedSchools))
+      if (lengthValidator(S.organizations))
         return a("학교/직장을 입력해주세요.", S.props.S.showPicker);
       if (lengthValidator(L.selectedLessons))
         return a("수강 클래스를 선택해주세요.", L.props.L.showPicker);
@@ -100,9 +103,8 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
           PD.setValue(newDate);
         }
       }
-      const l: StudentPayload = { ...payload, paymentDate: parseInt(PD.value) };
 
-      if (lengthValidator(payload.memos)) {
+      if (lengthValidator(newStudent.memos)) {
         if (confirm("메모를 작성하시겠습니까?")) {
           M.props.setIsAdding(true);
           return M.props.T.focus();
@@ -110,24 +112,39 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
       }
 
       handler(async () => {
-        if (payload) {
-          console.log("edit function");
-        } else {
-          // await useStudentStore.getState().createStudent([l]);
-          if (confirm("계속해서 추가하시겠습니까?")) {
-            Name.setValue("");
-            Mobile.setValue("");
-            Dob.setValue(getDateInputValue(new Date().getTime()));
-            S.setSelectedSchools([]);
-            L.setSelectedLessons([]);
-            P.setSelectedParents([]);
-            M.setMemos([]);
-            Name.focus();
-            return;
+        try {
+          if (payload) {
+            console.log("edit function");
+          } else {
+            // await useStudentStore.getState().createStudent([l]);
+            await mutation.mutateAsync({
+              action: "post",
+              payload: [newStudent],
+            });
+            return console.log(
+              "add function",
+              newStudent,
+              P.data,
+              P.selectedParents,
+            );
+            if (confirm("계속해서 추가하시겠습니까?")) {
+              Name.setValue("");
+              Mobile.setValue("");
+              Dob.setValue(getDateInputValue(new Date().getTime()));
+              S.setSelectedOrganizations([]);
+              L.setSelectedLessons([]);
+              P.setSelectedParents([]);
+              M.setMemos([]);
+              Name.focus();
+              return;
+            }
+          }
+          cancelHandler();
+        } catch (error) {
+          if (error instanceof Error) {
+            a(error.message);
           }
         }
-        cancelHandler();
-        console.log("DONE!");
       });
     };
 
@@ -137,9 +154,25 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
         fn();
       });
     fn();
-  }, [Name, Mobile, Dob, Add, S, L, P, PD, EA, addSkipped]);
+  }, [
+    Name,
+    Mobile,
+    Dob,
+    Add,
+    S,
+    L,
+    P,
+    PD,
+    EA,
+    addSkipped,
+    payload,
+    M,
+    cancelHandler,
+    handler,
+    mutation,
+  ]);
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 p-2">
       <Form onSubmit={onSubmitBasic} className="border">
         <button className="hidden"></button>
         <div className="sm:flex-row gap-2 flex flex-col">
@@ -170,18 +203,24 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
           <Add.Component {...Add.props} />
         </div>
         <div className="w-full">
-          <S.Component {...S.props} />
+          <div className="border border-border rounded">
+            <S.Component {...S.props} />
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row max-w-200 mx-auto">
         <div className="w-full">
-          <L.Component {...L.props} />
+          <div className="border-border border rounded">
+            <L.Component {...L.props} />
+          </div>
         </div>
         <div className="w-full">
-          <P.Component {...P.props} />
+          <div className="border border-border rounded">
+            <P.Form {...P.props} />
+          </div>
         </div>
       </div>
-      <Form className="sm:flex-row">
+      <Form className="sm:flex-row border">
         <div className="gap-2 sm:flex-1 flex">
           <EA.Component
             {...EA.props}
@@ -219,7 +258,11 @@ const StudentForm = ({ cancelHandler, payload }: Props) => {
           />
         </div>
       </Form>
-      <M.Component {...M.props} />
+      <div className="w-full">
+        <div className="border border-border rounded">
+          <M.Component {...M.props} />
+        </div>
+      </div>
       <SubmitArea
         onCancel={() =>
           c(

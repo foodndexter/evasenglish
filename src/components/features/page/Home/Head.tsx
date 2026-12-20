@@ -2,7 +2,7 @@ import { Button, SelectInput, useToggle } from "@/components/forms";
 import { Biz, BizUser } from "@/types";
 import { useRouter } from "next/navigation";
 import { IoAdd, IoBusinessOutline, IoFilterOutline } from "react-icons/io5";
-import { LessonForm } from "../../forms";
+import { LessonForm, SchoolForm, StudentForm } from "../../forms";
 
 type Props = {
   B: SelectInput;
@@ -62,7 +62,7 @@ const Head = ({ B, user, biz }: Props) => {
       {O.toggled && (
         <O.Modal>
           <O.ModalBase className="p-2 grid grid-cols-2 gap-2">
-            {["학생", "학교", "클래스", "학부모"].map((target) => (
+            {["학생", "학교/직장", "클래스", "학부모"].map((target) => (
               <Button
                 className="h-20"
                 isTouchable
@@ -72,7 +72,7 @@ const Head = ({ B, user, biz }: Props) => {
                   switch (target) {
                     case "학생":
                       return Add_Student.handler();
-                    case "학교":
+                    case "학교/직장":
                       return Add_Organization.handler();
                     case "클래스":
                       return Add_Lesson.handler();
@@ -87,17 +87,35 @@ const Head = ({ B, user, biz }: Props) => {
           </O.ModalBase>
         </O.Modal>
       )}
-      {F.toggled && (
-        <F.Modal>
-          <F.ModalBase>Select Filters</F.ModalBase>
-        </F.Modal>
-      )}
-      {Add_Lesson.toggled && (
-        <Add_Lesson.Modal>
-          <Add_Lesson.ModalBase className="max-w-75">
-            <LessonForm cancelHandler={Add_Lesson.handler} biz={biz} />
-          </Add_Lesson.ModalBase>
-        </Add_Lesson.Modal>
+      {biz && (
+        <>
+          {F.toggled && (
+            <F.Modal>
+              <F.ModalBase>Select Filters</F.ModalBase>
+            </F.Modal>
+          )}
+          {Add_Lesson.toggled && (
+            <Add_Lesson.Modal>
+              <Add_Lesson.ModalBase className="max-w-75">
+                <LessonForm cancelHandler={Add_Lesson.handler} biz={biz} />
+              </Add_Lesson.ModalBase>
+            </Add_Lesson.Modal>
+          )}
+          {Add_Organization.toggled && (
+            <Add_Organization.Modal>
+              <Add_Organization.ModalBase>
+                <SchoolForm biz={biz} />
+              </Add_Organization.ModalBase>
+            </Add_Organization.Modal>
+          )}
+          {Add_Student.toggled && (
+            <Add_Student.Modal>
+              <Add_Student.ModalBase>
+                <StudentForm biz={biz} cancelHandler={Add_Student.handler} />
+              </Add_Student.ModalBase>
+            </Add_Student.Modal>
+          )}
+        </>
       )}
     </header>
   );

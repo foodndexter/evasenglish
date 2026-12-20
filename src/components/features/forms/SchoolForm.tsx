@@ -3,7 +3,13 @@
 import { useForm, useSelect, useTextInput } from "@/components";
 // import { useOrganizationStore } from "@/app/zustand";
 import { a, c } from "@/fn";
-import { Organization, OrganizationPayload, organizationSorts } from "@/types";
+import useOrganizationMutation from "@/lib/queries/organization.mutation";
+import {
+  Biz,
+  Organization,
+  OrganizationPayload,
+  organizationSorts,
+} from "@/types";
 import { lengthValidator } from "@/utils";
 import { useCallback } from "react";
 
@@ -11,8 +17,9 @@ type Props = {
   payload?: Organization;
   isAdmin?: boolean;
   cancelHandler?: () => void;
+  biz: Biz;
 };
-const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
+const OrganizationForm = ({ isAdmin, payload, cancelHandler, biz }: Props) => {
   const { Form, handler, isPending, SubmitArea } = useForm();
   const Sort = useSelect({
     value: payload?.sort,
@@ -25,7 +32,7 @@ const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
       lengthValidator(value, "학교/직장 이름을 입력해주세요."),
   });
 
-  const { mutation } = useOrganizationMutation;
+  const mutation = useOrganizationMutation(biz);
 
   const onSubmit = useCallback(() => {
     if (Sort.message) return a(Sort.message, Sort.focus);
@@ -39,10 +46,14 @@ const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
 
     handler(async () => {
       if (payload) {
-        // await useOrganizationStore.getState().put({ ...payload, ...p });
+        await mutation.mutateAsync({
+          action: "put",
+          payload: { ...payload, ...p },
+        });
         if (cancelHandler) cancelHandler();
       } else {
         // await useOrganizationStore.getState().create(p);
+        await mutation.mutateAsync({ action: "post", payload: [p] });
         c(
           "추가되었습니다. 계속해서 새로운 학교를 등록하시겠습니까?",
           () => {
@@ -55,7 +66,7 @@ const OrganizationForm = ({ isAdmin, payload, cancelHandler }: Props) => {
         );
       }
     });
-  }, [Sort, Name, payload, handler, Desc, cancelHandler]);
+  }, [Sort, Name, payload, handler, Desc, cancelHandler, mutation]);
 
   return (
     <Form onSubmit={onSubmit}>

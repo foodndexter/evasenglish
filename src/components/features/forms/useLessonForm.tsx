@@ -8,21 +8,25 @@ import {
   useToggle,
 } from "@/components";
 // import { useLessonStore } from "@/app/zustand";
-import { Lesson } from "@/types";
+import { Biz, Lesson } from "@/types";
 import { useEffect, useMemo, useState } from "react";
 import { IoTrashOutline } from "react-icons/io5";
 import LessonForm from "./LessonForm";
+import { useQuery } from "@tanstack/react-query";
+import { lessonQuery } from "@/lib/queries/client.query";
 
 type Props = {
   L: SelectInput;
   selectedLessons: Lesson[];
   setSelectedLessons: SetFn<Lesson[]>;
+  biz: Biz;
 };
 
-const Component = ({ L, selectedLessons, setSelectedLessons }: Props) => {
+const Component = ({ L, selectedLessons, setSelectedLessons, biz }: Props) => {
   // const lessons = useLessonStore((l) => l.lessons);
-  const lessons: Lesson[] = [];
+  const { data, isPending, error } = useQuery(lessonQuery(biz.id));
   const { Form } = useForm();
+  const lessons = useMemo(() => data ?? [], [data]);
   return (
     <Form>
       <L.Component
@@ -43,7 +47,7 @@ const Component = ({ L, selectedLessons, setSelectedLessons }: Props) => {
         }}
         data={lessons.map((lesson) => ({
           value: lesson.id,
-          title: lesson.name,
+          title: `[${lesson.sort}] ${lesson.name}`,
         }))}
       />
       {selectedLessons.length > 0 && (
@@ -62,7 +66,7 @@ const Component = ({ L, selectedLessons, setSelectedLessons }: Props) => {
                 }}
               >
                 <p className="flex-1 text-left">
-                  {lesson.sort} {lesson.name}
+                  [{lesson.sort}] {lesson.name}
                 </p>
                 <IoTrashOutline />
               </button>
@@ -74,20 +78,20 @@ const Component = ({ L, selectedLessons, setSelectedLessons }: Props) => {
   );
 };
 
-export default function useLessonForm(payload?: Lesson[]) {
+export default function useLessonForm(p: { payload?: Lesson[]; biz: Biz }) {
   const Modal = useToggle();
   const [selectedLessons, setSelectedLessons] = useState<Lesson[]>([]);
   useEffect(() => {
-    const fn = () => payload ?? [];
+    const fn = () => p?.payload ?? [];
     fn();
     return () => {
       fn();
     };
-  }, [payload]);
+  }, [p.payload]);
   const L = useSelect();
   const props = useMemo<Props>(
-    () => ({ L, selectedLessons, setSelectedLessons }),
-    [L, selectedLessons],
+    () => ({ L, selectedLessons, setSelectedLessons, biz: p.biz }),
+    [L, selectedLessons, p.biz],
   );
 
   return {

@@ -1,4 +1,5 @@
 import {
+  Button,
   SelectInput,
   TextInput,
   useForm,
@@ -6,52 +7,63 @@ import {
   useTextInput,
   useToggle,
 } from "@/components";
-// import { useSchoolStore } from "@/app/zustand";
-import { a, c } from "@/fn";
-import { Organization } from "@/types";
+// import { useOrganizationStore } from "@/app/zustand";
+import { a } from "@/fn";
+import { Biz, Organization } from "@/types";
 import { useCallback, useMemo, useState } from "react";
 import { IoTrashOutline } from "react-icons/io5";
 import { SchoolForm } from ".";
+import { useQuery } from "@tanstack/react-query";
+import { organizationQuery } from "@/lib/queries/client.query";
 
-const useSchoolForm = (payload?: { organizations?: Organization[] }) => {
-  // const schools = useSchoolStore((s) => s.schools);
-  const schools: Organization[] = [];
+const useOrganizationForm = (payload: {
+  organizations?: Organization[];
+  biz: Biz;
+}) => {
+  // const organizations = useOrganizationStore((s) => s.organizations);
+  const { data } = useQuery(organizationQuery(payload!.biz.id));
   const S = useSelect({});
   const SL = useSelect({});
   const L = useTextInput({});
-  const { Form, SubmitArea } = useForm();
+  const { Form } = useForm();
   type Props = { S: SelectInput; L: TextInput; SL: SelectInput };
   const props = useMemo<Props>(() => ({ S, L, SL }), [S, L, SL]);
 
-  const [selectedSchools, setSelectedSchools] = useState<Organization[]>(
-    payload?.organizations ?? [],
-  );
+  const [selectedOrganizations, setSelectedOrganizations] = useState<
+    Organization[]
+  >(payload?.organizations ?? []);
 
   const Component = useCallback(
     ({ S, L, SL }: Props) => {
-      const onSubmit = () => {
-        const school = schools.find((s) => s.id === S.value);
-        if (!school) return a("No such school!");
-        setSelectedSchools((prev) => {
-          const some = prev.some((s) => s.id === school.id);
+      const onSubmit = (description?: string) => {
+        const organization = data?.find((s) => s.id === S.value);
+        if (!organization) return a("No such organization!");
+        setSelectedOrganizations((prev) => {
+          const some = prev.some((s) => s.id === organization.id);
           return some
-            ? prev.filter((s) => s.id !== school.id)
-            : [{ ...school, description: SL.value }, ...prev];
+            ? prev.filter((s) => s.id !== organization.id)
+            : [
+                { ...organization, description: description ?? SL.value },
+                ...prev,
+              ];
         });
         S.setValue("");
         SL.setValue("");
-        c("계속 추가하시겠습니까?", S.showPicker);
       };
       return (
-        <Form onSubmit={onSubmit}>
+        <Form onSubmit={() => onSubmit()}>
           <div className="flex gap-2 items-end">
             <S.Component
               label={{ children: "학교/직장 선택" }}
               {...S.props}
-              data={schools.map((school) => ({
-                value: school.id,
-                title: school.name,
-              }))}
+              data={
+                data
+                  ? data.map((organization) => ({
+                      value: organization.id,
+                      title: organization.name,
+                    }))
+                  : []
+              }
               onSubmitEditing={SL.showPicker}
             />
 
@@ -81,8 +93,9 @@ const useSchoolForm = (payload?: { organizations?: Organization[] }) => {
                 onChange={(e) => {
                   const v = e.target.value;
                   if (v === "직접입력") {
-                    L.focus();
+                    return L.focus();
                   }
+                  onSubmit(v);
                 }}
               />
             )}
@@ -90,24 +103,23 @@ const useSchoolForm = (payload?: { organizations?: Organization[] }) => {
               추가
             </button>
           </div>
-          {selectedSchools.length > 0 && (
-            <ul>
-              {selectedSchools.map((school) => (
-                <li key={school.id}>
-                  <button
-                    type="button"
+          {selectedOrganizations.length > 0 && (
+            <ul className="flex-row gap-1 space-y-1">
+              {selectedOrganizations.map((organization) => (
+                <li key={organization.id}>
+                  <Button
                     className="p-1 text-sm w-full items-center dark:bg-zinc-900 rounded hover:bg-zinc-50 dark:hover:bg-zinc-900 hover:text-red-500"
                     onClick={() =>
-                      setSelectedSchools((prev) =>
-                        prev.filter((s) => s.id !== school.id),
+                      setSelectedOrganizations((prev) =>
+                        prev.filter((s) => s.id !== organization.id),
                       )
                     }
                   >
                     <p className="flex-1 text-left">
-                      {school.name} {school.description}
+                      {organization.name} {organization.description}
                     </p>
                     <IoTrashOutline />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -115,17 +127,18 @@ const useSchoolForm = (payload?: { organizations?: Organization[] }) => {
         </Form>
       );
     },
-    [schools, Form, selectedSchools],
+    [Form, selectedOrganizations, data],
   );
   const Modal = useToggle();
   return {
     Component,
     props,
-    selectedSchools,
-    setSelectedSchools,
+    selectedOrganizations,
+    setSelectedOrganizations,
     Modal,
     Form: SchoolForm,
+    organizations: data ?? [],
   };
 };
 
-export default useSchoolForm;
+export default useOrganizationForm;

@@ -81,7 +81,6 @@ const useTextForm = (payload?: string[]) => {
   const [data, setData] = useState<string[]>([]);
   useEffect(() => {
     const fn = () => {
-      console.log(payload);
       setData(payload ?? []);
     };
 

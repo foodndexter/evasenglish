@@ -5,14 +5,8 @@ import {
   parentQuery,
 } from "@/lib/queries/client.query";
 import { Biz } from "@/types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  PropsWithChildren,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-} from "react";
+import { useQuery } from "@tanstack/react-query";
+import { PropsWithChildren, useCallback, useId, useMemo } from "react";
 import { IoAdd, IoTrashOutline } from "react-icons/io5";
 import {
   LessonForm,
@@ -27,24 +21,13 @@ import { useLessonMutation } from "@/lib/queries/lessons";
 import queryKeys from "@/lib/queries/queryKeys";
 import { a, c } from "@/fn";
 
-const BizList = ({ user_id, ...biz }: Biz & { user_id: string }) => {
+const BizList = (biz: Biz) => {
   const lesson = useQuery(lessonQuery(biz.id));
   const organization = useQuery(organizationQuery(biz.id));
   const parent = useQuery(parentQuery(biz.id));
 
-  const queryClient = useQueryClient();
-  useEffect(() => {
-    console.log("BizList Cache", {
-      keys: queryClient
-        .getQueryCache()
-        .getAll()
-        .map((q) => q.queryKey),
-      state: queryClient.getQueryState(lessonQuery(biz.id).queryKey),
-    });
-  }, [lesson.data, queryClient, biz.id]);
-
   const L = useLessonForm();
-  const O = useSchoolForm();
+  const O = useSchoolForm({ biz });
   const P = useParentForm();
 
   const sections = useMemo<SectionProps[]>(
@@ -69,13 +52,19 @@ const BizList = ({ user_id, ...biz }: Biz & { user_id: string }) => {
         isPending: lesson.isPending,
       },
       {
-        data: [],
+        data: organization?.data
+          ? organization.data.map((org) => ({
+              id: org.id,
+              name: `[${org.sort}] ${org.name}`,
+              value: JSON.stringify(org),
+            }))
+          : [],
         handler: O.Modal.handler,
         title: "학교/직장",
         children: O.Modal.toggled && (
           <O.Modal.Modal>
             <O.Modal.ModalBase>
-              <O.Form cancelHandler={O.Modal.handler} isAdmin />
+              <O.Form biz={biz} cancelHandler={O.Modal.handler} isAdmin />
             </O.Modal.ModalBase>
           </O.Modal.Modal>
         ),

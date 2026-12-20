@@ -22,36 +22,10 @@ const Home = ({ user_id }: { user_id: string }) => {
 
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const { mutation, cacheUser } = useBizMutation(
-    B.value,
-    bizQueries.single(B.value).queryKey,
-  );
-
-  const testFn = useCallback(async () => {
-    try {
-      const updatedBiz = await mutation.mutateAsync({
-        action: "patch",
-        payload: {
-          name: "에바즈 영어 전문 둔산점 학원",
-          ceo: "윤덕현",
-          id: B.value,
-        },
-      });
-
-      //@ts-expect-error: must have an id
-      cacheUser(user_id!, updatedBiz?.id);
-
-      console.log(updatedBiz);
-    } catch (error) {
-      if (error instanceof Error) a(error.message);
-    }
-  }, [B, mutation, user_id, cacheUser]);
-
   if (isPending) return <h1>Loading...</h1>;
   if (!data) return null;
   return (
-    <main className="max-w-225 mx-auto space-y-2">
-      <button onClick={testFn}>click me</button>
+    <>
       <Head B={B} user={data} biz={biz} />
       {!biz ? (
         <div className="h-[calc(100vh-170px)] flex flex-col">
@@ -62,7 +36,7 @@ const Home = ({ user_id }: { user_id: string }) => {
       ) : (
         <Body biz={biz} state={state} dispatch={dispatch} />
       )}
-    </main>
+    </>
   );
 };
 
