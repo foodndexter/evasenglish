@@ -9,6 +9,11 @@ export type TokenPayload = {
   jti: string;
 };
 
+export type VerifiedTokenPayload = TokenPayload & {
+  iat: number;
+  exp: number;
+};
+
 @Injectable()
 export class TokenService {
   constructor(
@@ -45,16 +50,20 @@ export class TokenService {
       },
     );
   }
-
   async issueTokens(userId: string) {
     const [accessToken, refreshToken] = await Promise.all([
       this.signAccessToken(userId),
       this.signRefreshToken(userId),
     ]);
 
-    return { accessToken, refreshToken };
-  }
+    const { exp } = await this.verifyRefreshToken(refreshToken);
 
+    return {
+      accessToken,
+      refreshToken,
+      expires_at: new Date(exp * 1000).toISOString(),
+    };
+  }
   async verifyAccessToken(token: string): Promise<TokenPayload> {
     try {
       const payload = await this.jwt.verifyAsync<TokenPayload>(token, {
@@ -71,15 +80,20 @@ export class TokenService {
       throw new UnauthorizedException('Invalid access token');
     }
   }
-
-  async verifyRefreshToken(token: string): Promise<TokenPayload> {
+  async verifyRefreshToken(token: string): Promise<VerifiedTokenPayload> {
     try {
-      const payload = await this.jwt.verifyAsync<TokenPayload>(token, {
+      const payload = await this.jwt.verifyAsync<VerifiedTokenPayload>(token, {
         secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
         algorithms: ['HS256'],
       });
 
-      if (payload.type !== 'refresh' || !payload.sub || !payload.jti) {
+      if (
+        payload.type !== 'refresh' ||
+        !payload.sub ||
+        !payload.jti ||
+        !Number.isInteger(payload.exp) ||
+        !Number.isInteger(payload.iat)
+      ) {
         throw new Error('Invalid token payload');
       }
 

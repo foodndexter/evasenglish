@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const PlatformSchema = z.enum(["WEB", "NATIVE"]);
+
 export const DeviceSortSchema = z.enum(["MOBILE", "TABLET", "PC"]);
 
 export const DeviceSchema = z.object({
@@ -10,3 +12,4 @@ export const DeviceSchema = z.object({
 
 export type DeviceSort = z.infer<typeof DeviceSortSchema>;
 export type DeviceInfo = z.infer<typeof DeviceSchema>;
+export type Platform = z.infer<typeof PlatformSchema>;

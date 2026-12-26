@@ -1,24 +1,65 @@
 import { useState, useRef } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-
+import type { AttendanceVerify } from "@evasenglish/contracts";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { extractAttendanceToken } from "@/lib/attendance";
+
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+const STUDENT_ID = "2680dc99-e4b4-4145-a5de-0042ddbde250";
 
 export default function AttendancePage() {
   const [permission, requestPermission] = useCameraPermissions();
   const [token, setToken] = useState<string | null>(null);
-
+  const [isPending, setIsPending] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
   const scanLock = useRef(false);
 
-  const handleScan = ({ data }: { data: string }) => {
+  const handleScan = async ({ data }: { data: string }) => {
     if (scanLock.current) return;
 
     scanLock.current = true;
 
     setToken(data);
+    setIsPending(true);
+    setResult(null);
+
+    try {
+      const qrToken = extractAttendanceToken(data);
+
+      const body: AttendanceVerify = {
+        qrToken,
+        student_id: STUDENT_ID,
+      };
+
+      const res = await fetch(`${API_URL}/attendance/verify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const response = await res.json();
+
+      if (!res.ok) {
+        throw new Error(response.message || "QR 인증 실패");
+      }
+
+      setResult("QR 인증 성공");
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : "서버 통신 실패");
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const resetScan = () => {
+    if (isPending) return;
+
     setToken(null);
+    setResult(null);
+
     scanLock.current = false;
   };
 
@@ -62,12 +103,13 @@ export default function AttendancePage() {
       ) : (
         <View style={styles.center}>
           <Text style={styles.success}>QR 스캔 완료</Text>
+          <Text>{isPending ? "서버 인증 중..." : result}</Text>
 
-          <Text selectable style={styles.token}>
-            {token}
-          </Text>
-
-          <Pressable style={styles.button} onPress={resetScan}>
+          <Pressable
+            disabled={isPending}
+            style={styles.button}
+            onPress={resetScan}
+          >
             <Text style={styles.buttonText}>다시 스캔하기</Text>
           </Pressable>
         </View>

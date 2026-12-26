@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 import { attendanceQueries } from "@/lib/queries/attendance.query";
 
-const BIZ_ID = "550e8400-e29b-41d4-a716-446655440000";
+const BIZ_ID = "157c6d26-b540-4b16-8200-f36b090bd368";
 
 export default function AttendancePage() {
   const { data, isPending, isError, refetch } = useQuery(
@@ -36,9 +36,14 @@ export default function AttendancePage() {
 
       <p className="text-lg text-slate-400">출결 인증 QR 코드</p>
 
-      <div className="flex size-[348px] items-center justify-center rounded-2xl bg-white p-6">
+      <div className="flex size-87 items-center justify-center rounded-2xl bg-white p-6">
         {isValid ? (
-          <QRCodeSVG value={data.token} size={300} level="M" marginSize={4} />
+          <QRCodeSVG
+            value={`${import.meta.env.VITE_STUDENT_WEB_URL}/attendance/scan?token=${encodeURIComponent(data.token)}`}
+            size={300}
+            level="M"
+            marginSize={4}
+          />
         ) : (
           <span className="text-slate-500">
             {isError
@@ -52,7 +57,7 @@ export default function AttendancePage() {
 
       <span
         className={`text-4xl font-bold tabular-nums ${
-          remaining <= 5 ? "text-red-500" : "text-green-400"
+          remaining <= 5 ? "text-[magenta]" : "text-teal-400"
         }`}
       >
         00:{String(remaining).padStart(2, "0")}
@@ -60,7 +65,9 @@ export default function AttendancePage() {
 
       <div className="h-2 w-80 overflow-hidden rounded-full bg-slate-800">
         <div
-          className="h-full bg-green-400 transition-all duration-300"
+          className={`h-full transition-all duration-300 ${
+            remaining <= 5 ? "bg-[magenta]" : "bg-teal-400"
+          }`}
           style={{
             width: `${data ? (remaining / data.expiresIn) * 100 : 0}%`,
           }}

@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+@theme {
+  --breakpoint-md-mobile: 768px;
+  --breakpoint-mobile: 320px;
+
+  --color-primary: var(--color-blue-500);
+  --color-border-dark: var(--color-zinc-700);
+  --color-border-light: var(--color-zinc-200);
+  --color-bg-dark: var(--color-zinc-950);
+  --color-bg-light: var(--color-zinc-50);
+  --color-gray: var(--color-zinc-500);
+}
+
+.bordered {
+  @apply dark:border-border-dark border-border-light;
+}

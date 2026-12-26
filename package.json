@@ -9,6 +9,8 @@
     "dev:mobile": "pnpm --filter ./apps/mobile start",
     "dev:server": "pnpm --filter ./apps/server start:dev",
     "dev:contracts": "pnpm --filter @evasenglish/contracts dev",
+    "dev:queries": "pnpm --filter @evasenglish/queries dev",
+    "build:queries": "pnpm --filter @evasenglish/queries build",
     "build:contracts": "pnpm --filter @evasenglish/contracts build",
     "build:web": "pnpm build:contracts && pnpm --filter ./apps/web build",
     "build:server": "pnpm build:contracts && pnpm --filter ./apps/server build",

@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
+import type { AttendanceVerify } from '@evasenglish/contracts';
 
 import {
   AttendanceQRSchema,
@@ -62,5 +63,16 @@ export class AttendanceService {
     } catch {
       throw new UnauthorizedException('Invalid or expired attendance QR');
     }
+  }
+
+  async verifyAttendance({ qrToken, student_id }: AttendanceVerify) {
+    const payload = await this.verifyQRToken(qrToken);
+
+    return {
+      success: true,
+      student_id,
+      biz_id: payload.biz_id,
+      verifiedAt: new Date().toISOString(),
+    };
   }
 }

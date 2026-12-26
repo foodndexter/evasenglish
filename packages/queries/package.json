@@ -1,0 +1,28 @@
+{
+  "name": "@evasenglish/queries",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@evasenglish/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "typescript": "^7.1.2"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.9"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  }
+}

@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
 import { AttendanceModule } from './attendance/attendance.module.js';
+import { SmsModule } from './sms/sms.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AttendanceModule } from './attendance/attendance.module.js';
     AuthModule,
     SupabaseModule,
     AttendanceModule,
+    SmsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
