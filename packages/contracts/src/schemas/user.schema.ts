@@ -42,7 +42,7 @@ export const UpdateUserSchema = CreateUserSchema.pick({
     "수정할 항목이 없습니다.",
   );
 
-export const LoginSchema = z.object({
+export const LoginBodySchema = z.object({
   identifier: z.string().trim().min(1),
   password: z.string().min(1),
   device: DeviceSchema,
@@ -53,7 +53,7 @@ export type UserEntity = z.infer<typeof UserEntitySchema>;
 export type User = z.infer<typeof UserSchema>;
 export type CreateUser = z.infer<typeof CreateUserSchema>;
 export type UpdateUser = z.infer<typeof UpdateUserSchema>;
-export type LoginUser = z.infer<typeof LoginSchema>;
+export type LoginBody = z.infer<typeof LoginBodySchema>;
 
 export const PublicUserSchema = z.object({
   id: z.uuid(),
@@ -70,23 +70,6 @@ export const PasswordSchema = z
     (value) => getUtf8ByteLength(value) <= 72,
     "비밀번호는 72바이트를 초과할 수 없습니다.",
   );
-
-export const LoginBodySchema = z.object({
-  identifier: z.string().trim().min(1),
-
-  password: z
-    .string()
-    .min(1)
-    .refine(
-      (value) => getUtf8ByteLength(value) <= 72,
-      "비밀번호는 72바이트를 초과할 수 없습니다.",
-    ),
-
-  device: DeviceSchema,
-  platform: PlatformSchema,
-});
-
-export type LoginBody = z.infer<typeof LoginBodySchema>;
 
 export const EmailSchema = z.string().trim().toLowerCase().pipe(z.email());
 

@@ -6,7 +6,6 @@ import {
   type SmsSend,
   RegisterSchema,
   type Register,
-  type Login,
   type LoginResponse,
 } from '@evasenglish/contracts';
 import type { LoginUser } from '@evasenglish/contracts';
@@ -23,48 +22,6 @@ export class AuthController {
     private readonly verificationService: VerificationService,
     private readonly config: ConfigService,
   ) {}
-
-  @Post('login')
-  @HttpCode(200)
-  async login(
-    @Body(new ZodValidationPipe(LoginSchema))
-    body: Login,
-
-    @Res({ passthrough: true })
-    res: Response,
-  ): Promise<LoginResponse> {
-    const { user, accessToken, refreshToken, expires_at } =
-      await this.authService.login(body);
-
-    res.setHeader('Cache-Control', 'no-store');
-
-    if (body.platform === 'WEB') {
-      const response = LoginSchema.parse({
-        success: true,
-        platform: 'WEB',
-        user,
-        accessToken,
-      });
-
-      res.cookie('refreshToken', refreshToken, {
-        httpOnly: true,
-        secure: this.config.getOrThrow<string>('COOKIE_SECURE') === 'true',
-        sameSite: 'lax',
-        path: '/',
-        expires: new Date(expires_at),
-      });
-
-      return response;
-    }
-
-    return NativeLoginResponseSchema.parse({
-      success: true,
-      platform: 'NATIVE',
-      user,
-      accessToken,
-      refreshToken,
-    });
-  }
 
   @Post('sms/send')
   @HttpCode(200)

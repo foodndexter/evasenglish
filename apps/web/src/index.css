@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --breakpoint-md-mobile: 768px;
   --breakpoint-mobile: 320px;
@@ -7,9 +9,13 @@
   --color-primary: var(--color-blue-500);
   --color-border-dark: var(--color-zinc-700);
   --color-border-light: var(--color-zinc-200);
-  --color-bg-dark: var(--color-zinc-950);
-  --color-bg-light: var(--color-zinc-50);
+  --color-bg-dark: var(--color-zinc-900);
+  --color-bg-light: var(--color-zinc-100);
+  --color-bg-darker: var(--color-zinc-950);
+  --color-bg-lighter: var(--color-zinc-50);
   --color-gray: var(--color-zinc-500);
+  --color-lightgray: var(--color-zinc-400);
+  --color-darkgray: var(--color-zinc-800);
 }
 
 .bordered {

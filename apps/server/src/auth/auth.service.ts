@@ -11,7 +11,6 @@ import { ConfigService } from '@nestjs/config';
 import {
   LoginResponseSchema,
   PublicUserSchema,
-  type Login,
   type LoginResponse,
   type PublicUser,
   type Register,
@@ -39,7 +38,7 @@ export class AuthService {
   private async validateUser({
     identifier,
     password,
-  }: Pick<Login, 'identifier' | 'password'>): Promise<PublicUser> {
+  }: any): Promise<PublicUser> {
     const db = this.supabase.client;
 
     const column = /^\d+$/.test(identifier) ? 'mobile' : 'email';
@@ -84,7 +83,7 @@ export class AuthService {
     };
   }
 
-  async login(body: Login) {
+  async login(body: any) {
     const user = await this.validateUser(body);
 
     const { accessToken, refreshToken, expires_at } =

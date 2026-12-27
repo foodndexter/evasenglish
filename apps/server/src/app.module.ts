@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
 import { AttendanceModule } from './attendance/attendance.module.js';
 import { SmsModule } from './sms/sms.module.js';
+import { TestModule } from './test/test.module.js';
+import { TokenModule } from './auth/token.module.js';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { SmsModule } from './sms/sms.module.js';
     SupabaseModule,
     AttendanceModule,
     SmsModule,
+    TestModule,
+    TokenModule,
   ],
   controllers: [AppController],
   providers: [AppService],

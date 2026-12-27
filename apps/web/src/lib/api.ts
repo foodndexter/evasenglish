@@ -11,13 +11,23 @@ export async function apiFetch<T>(
   const headers = new Headers(options?.headers);
   headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  const accessToken = useAuthStore.getState().accessToken;
+
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+
+  const response = await fetch(
+    `${API_URL}${path.startsWith("/") ? path : `/${path}`}`,
+    {
+      ...options,
+      headers,
+      credentials: "include",
+    },
+  );
 
   const data = await response.json();
+  console.log(response, data);
 
   if (!response.ok) {
     throw new Error(

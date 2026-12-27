@@ -102,13 +102,13 @@ const BottomNav = () => {
         <button
           {...props}
           className={twMerge(
-            "flex-1 flex flex-col items-center gap-1 py-2 cursor-pointer hover:bg-bg-light",
+            "flex-1 flex flex-col items-center gap-1 py-2 cursor-pointer hover:bg-bg-light md-mobile:hover:bg-transparent dark:hover:bg-bg-dark",
             focused && "text-primary",
             props?.className,
           )}
           onClick={onClick}
         >
-          <div className="size-10 border bordered rounded-lg flex items-center justify-center bg-white">
+          <div className="size-10 md-mobile:size-12 border bordered rounded-lg flex items-center justify-center bg-white dark:bg-bg-dark">
             {focused ? <FocusedIcon /> : <Icon />}
           </div>
           <p className="text-xs">{name} </p>
