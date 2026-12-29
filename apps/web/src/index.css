@@ -4,7 +4,8 @@
 
 @theme {
   --breakpoint-md-mobile: 768px;
-  --breakpoint-mobile: 320px;
+  --breakpoint-small: 320px;
+  --breakpoint-medium: 500px;
 
   --color-primary: var(--color-blue-500);
   --color-border-dark: var(--color-zinc-700);
@@ -20,4 +21,23 @@
 
 .bordered {
   @apply dark:border-border-dark border-border-light;
+}
+
+@keyframes emerge-f-t {
+  from {
+    /* @apply translate-y-0; */
+    opacity: 0;
+    transform: translate(0, -20px);
+  }
+  to {
+    /* @apply translate-y-5; */
+    /* margin-top: 20px; */
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.emerge-from-top {
+  animation: emerge-f-t 0.5s forwards ease;
+  position: relative;
 }

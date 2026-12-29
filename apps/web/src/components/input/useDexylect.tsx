@@ -4,9 +4,14 @@ import type { DexyInputProps, InputPayload } from "./useDexyInput";
 import { twMerge } from "tailwind-merge";
 import { IoCloseCircle } from "react-icons/io5";
 
-type Props = InputPayload &
+type Props = Omit<InputPayload, "focus" | "focused" | "ref"> &
   React.ComponentProps<"select"> &
-  DexyInputProps & {};
+  DexyInputProps & {
+    data: { value: string; title: string }[];
+    placeholder?: string;
+    selectClassName?: React.ComponentProps<"div">["className"];
+  };
+
 const useDexylect = () => {
   const { focus, focused, ...payload } = useInput<HTMLSelectElement>();
 
@@ -24,10 +29,13 @@ const useDexylect = () => {
       messageClassName,
       containerClassName,
       warpperClassName,
+      selectClassName,
       ResetIcon,
-      resetShown = true,
+      resetShown = false,
       messageShown,
       onSubmitEditing,
+      data,
+      placeholder,
       ...props
     }: Props) => {
       return (
@@ -52,31 +60,44 @@ const useDexylect = () => {
                 {ResetIcon ? <ResetIcon /> : <IoCloseCircle />}
               </label>
             )}
-            <select
-              {...props}
-              ref={ref}
-              id={id}
-              value={value}
-              onFocus={(e) => {
-                if (props.onFocus) props.onFocus(e);
-                setFocused(true);
-              }}
-              onBlur={(e) => {
-                if (props.onBlur) props.onBlur(e);
-                setFocused(false);
-              }}
-              onChange={(e) => {
-                if (props.onChange) props.onChange(e);
-                setValue(e.target.value);
-                if (onSubmitEditing) onSubmitEditing(e.target.value);
-              }}
+            <div
               className={twMerge(
-                "h-10 border rounded outline-none dark:border-border-dark border-border-light focus:border-primary px-2 bg-bg-light focus:bg-transparent text-gray focus:text-bg-dark dark:bg-bg-dark dark:text-border-light",
-                props?.className,
+                "flex bg-bg-light dark:bg-bg-dark border rounded  dark:border-border-dark border-border-light cursor-pointer",
+                selectClassName,
               )}
             >
-              <option value="">option here</option>
-            </select>
+              <select
+                {...props}
+                ref={ref}
+                id={id}
+                value={value}
+                onFocus={(e) => {
+                  if (props.onFocus) props.onFocus(e);
+                  setFocused(true);
+                }}
+                onBlur={(e) => {
+                  if (props.onBlur) props.onBlur(e);
+                  setFocused(false);
+                }}
+                onChange={(e) => {
+                  if (props.onChange) props.onChange(e);
+                  setValue(e.target.value);
+                  if (onSubmitEditing) onSubmitEditing(e.target.value);
+                }}
+                className={twMerge(
+                  "h-10 outline-none px-2 text-gray focus:text-bg-dark dark:bg-bg-dark dark:text-border-light",
+                  props?.className,
+                )}
+              >
+                <option value="">{placeholder ?? "option here"}</option>
+                {data?.map(({ value, title }) => (
+                  <option key={value} value={value}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor={id} className="w-2" onClick={focus} />
+            </div>
           </div>
           {messageShown && message && (
             <label
@@ -89,7 +110,7 @@ const useDexylect = () => {
         </div>
       );
     },
-    [],
+    [focus],
   );
 
   return { focus, focused, payload, ...payload, Dexylect };

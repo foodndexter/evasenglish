@@ -1,14 +1,32 @@
 import { DexyButton, useForm, useDexyInput } from "@/components";
 import { apiFetch } from "@/lib/api";
+import { useAuthStore } from "@/stores";
 import { getDeviceInfo } from "@/utils/device";
-import type { LoginBody } from "@evasenglish/contracts";
+import type { LoginBody, LoginResponse, User } from "@evasenglish/contracts";
+import { useUserLoginMutation } from "@evasenglish/queries";
 import { useCallback } from "react";
 
-const LoginPage = () => {
+const LoginPage = ({ user }: { user?: User }) => {
   const { isPending, handler, Form } = useForm();
 
   const Mobile = useDexyInput({ value: "01075910173" });
   const Password = useDexyInput({ value: "123123" });
+
+  const loginFn = useUserLoginMutation(
+    async (payload): Promise<LoginResponse> => {
+      const res = await apiFetch<LoginResponse>("test", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      useAuthStore.getState().setAccessToken(res.accessToken);
+      console.log("user logged in!");
+      return res;
+    },
+    (data) => {
+      console.log(data);
+    },
+  );
 
   const onSubmit = useCallback(() => {
     handler(async () => {
@@ -19,17 +37,18 @@ const LoginPage = () => {
           identifier: Mobile.value,
           platform: "WEB",
         };
-        const res = await apiFetch("test", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
+        const res = await loginFn.mutateAsync(payload);
         console.log(res);
       } catch (error) {
         if (error instanceof Error) alert(error.message);
       }
     });
-  }, [handler, Mobile, Password]);
+  }, [handler, Mobile, Password, loginFn]);
 
+  if (user) {
+    console.log(user);
+    return <h1>User already logged in: {user.id}</h1>;
+  }
   return (
     <div className="p-2">
       <Form onSubmit={onSubmit} className="mx-auto max-w-100 space-y-1">

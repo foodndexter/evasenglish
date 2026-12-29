@@ -1,18 +1,15 @@
-import { Body, Controller, Post, HttpCode, Res } from '@nestjs/common';
+import { Body, Controller, Post, HttpCode, Res, Req } from '@nestjs/common';
 
 import {
-  LoginSchema,
   SmsSendSchema,
   type SmsSend,
   RegisterSchema,
   type Register,
-  type LoginResponse,
 } from '@evasenglish/contracts';
-import type { LoginUser } from '@evasenglish/contracts';
 import { SmsVerifySchema, type SmsVerify } from '@evasenglish/contracts';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { AuthService } from './auth.service.js';
-
+import { type Response } from 'express';
 import { VerificationService } from '../verification/verification.service.js';
 import { ConfigService } from '@nestjs/config';
 @Controller('auth')
@@ -33,10 +30,21 @@ export class AuthController {
   }
   @Post('sms/verify')
   @HttpCode(200)
-  verifySms(
+  async verifySms(
+    @Res({ passthrough: true }) res: Response,
     @Body(new ZodValidationPipe(SmsVerifySchema))
     body: SmsVerify,
   ) {
+    const { expiresAt, ...data } =
+      await this.verificationService.verifyCode(body);
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+      expires: new Date(expiresAt),
+    });
     return this.verificationService.verifyCode(body);
   }
   @Post('register')

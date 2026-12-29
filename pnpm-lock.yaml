@@ -297,6 +297,9 @@ importers:
       '@evasenglish/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@evasenglish/queries':
+        specifier: workspace:*
+        version: link:../../packages/queries
       '@nestjs/common':
         specifier: ^12.0.1
         version: 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)

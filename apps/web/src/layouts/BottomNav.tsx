@@ -1,14 +1,20 @@
+import { useUser } from "@/utils/queries";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, type ComponentProps } from "react";
 import type { IconType } from "react-icons";
 import {
-  AiFillAccountBook,
-  AiFillHome,
   AiOutlineHome,
-  AiOutlineQrcode,
   AiOutlineSearch,
+  AiOutlineSetting,
   AiOutlineUser,
   AiOutlineUserAdd,
 } from "react-icons/ai";
+import {
+  IoCardOutline,
+  IoFileTrayFullOutline,
+  IoHomeOutline,
+  IoQrCodeOutline,
+} from "react-icons/io5";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
@@ -19,7 +25,7 @@ type Menu = {
   href: string;
 };
 const BottomNav = () => {
-  const user = null;
+  const { data: user } = useQuery(useUser);
 
   const menus = useMemo<Menu[]>(() => {
     if (!user) {
@@ -52,32 +58,32 @@ const BottomNav = () => {
     }
     return [
       {
-        Icon: AiOutlineHome,
-        FocusedIcon: AiOutlineHome,
+        Icon: IoHomeOutline,
+        FocusedIcon: IoHomeOutline,
         name: "홈",
         href: "/",
       },
       {
-        Icon: AiOutlineQrcode,
-        FocusedIcon: AiOutlineQrcode,
+        Icon: IoQrCodeOutline,
+        FocusedIcon: IoQrCodeOutline,
         name: "출결관리",
         href: "/attendance",
       },
       {
-        Icon: AiFillAccountBook,
-        FocusedIcon: AiFillHome,
+        Icon: IoCardOutline,
+        FocusedIcon: IoCardOutline,
         name: "결제관리",
         href: "/payments",
       },
       {
-        Icon: AiFillAccountBook,
-        FocusedIcon: AiFillHome,
+        Icon: IoFileTrayFullOutline,
+        FocusedIcon: IoFileTrayFullOutline,
         name: "목록관리",
         href: "/lists",
       },
       {
-        Icon: AiFillAccountBook,
-        FocusedIcon: AiFillHome,
+        Icon: AiOutlineSetting,
+        FocusedIcon: AiOutlineSetting,
         name: "환경설정",
         href: "/settings",
       },
@@ -93,7 +99,8 @@ const BottomNav = () => {
       href,
       ...props
     }: ComponentProps<"button"> & Menu) => {
-      const focused = href === pathname;
+      const focused =
+        href === "/" ? href === pathname : pathname.includes(href);
       const onClick = () => {
         // return console.log(pathname, href);
         if (!focused) return navi(href);
@@ -117,12 +124,15 @@ const BottomNav = () => {
     },
     [navi, pathname],
   );
+  console.log(pathname);
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 border-t w-full max-w-225 bordered flex md-mobile:p-2 justify-center md-mobile:gap-2 md-mobile:bottom-2 md-mobile:w-auto md-mobile:rounded-xl md-mobile:border  bg-white/80 dark:bg-black/80 backdrop-blur-xs z-50">
-      {menus.map((menu, i) => (
-        <Link key={i} {...menu} />
-      ))}
-    </nav>
+    !pathname.includes("attendance") && (
+      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 border-t w-full max-w-225 bordered flex md-mobile:p-2 justify-center md-mobile:gap-2 md-mobile:bottom-2 md-mobile:w-auto md-mobile:rounded-xl md-mobile:border  bg-white/80 dark:bg-black/80 backdrop-blur-xs z-10 md-mobile:px-4">
+        {menus.map((menu, i) => (
+          <Link key={i} {...menu} />
+        ))}
+      </nav>
+    )
   );
 };
 

@@ -245,6 +245,7 @@ export class VerificationService {
       verificationToken,
       expiresAt,
       expiresIn,
+      refreshToken,
     };
   }
 }

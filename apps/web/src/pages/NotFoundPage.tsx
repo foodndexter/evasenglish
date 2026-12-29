@@ -1,3 +1,5 @@
 export default function NotFoundPage() {
-  return <main>404 Not Found</main>;
+  return (
+    <div className="h-dvh flex items-center justify-center">404 Not Found</div>
+  );
 }

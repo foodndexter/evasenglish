@@ -9,22 +9,22 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import {
-  LoginResponseSchema,
   PublicUserSchema,
-  type LoginResponse,
   type PublicUser,
   type Register,
   type RegisterResponse,
   type User,
+  type LoginResponse,
+  type LoginBody,
 } from '@evasenglish/contracts';
 
 import { hashPassword, verifyPassword } from '../common/utils/password.js';
 import { VerificationService } from '../verification/verification.service.js';
 
-import type { LoginUser } from '@evasenglish/contracts';
 import { SupabaseService } from '../supabase/supabase.service.js';
 import { TokenService } from './token.service.js';
 import { SessionService } from './session.service.js';
+import { userSelectQuery } from '@evasenglish/queries';
 
 @Injectable()
 export class AuthService {
@@ -35,26 +35,14 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
   ) {}
-  private async validateUser({
-    identifier,
-    password,
-  }: any): Promise<PublicUser> {
+  private async validateUser({ identifier, password }: any): Promise<User> {
     const db = this.supabase.client;
 
     const column = /^\d+$/.test(identifier) ? 'mobile' : 'email';
 
     const { data: user, error } = await db
       .from('users')
-      .select(
-        `
-          id,
-          name,
-          mobile,
-          email,
-          password_hash,
-          mobile_verified_at
-        `,
-      )
+      .select(`${userSelectQuery}, password_hash`)
       .eq(column, identifier)
       .maybeSingle();
 
@@ -76,11 +64,7 @@ export class AuthService {
       );
     }
 
-    return {
-      id: user.id,
-      name: user.name,
-      mobile: user.mobile,
-    };
+    return user;
   }
 
   async login(body: any) {
@@ -97,7 +81,7 @@ export class AuthService {
     });
 
     return {
-      user: PublicUserSchema.parse(user),
+      user,
       accessToken,
       refreshToken,
       expires_at,

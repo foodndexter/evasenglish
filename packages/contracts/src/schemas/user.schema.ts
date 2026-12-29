@@ -17,7 +17,9 @@ export const UserEntitySchema = z.object({
   privacy_agreed_at: z.iso.datetime({ offset: true }),
 });
 
-export const UserSchema = UserEntitySchema.omit({ password_hash: true });
+export const UserSchema = UserEntitySchema.omit({ password_hash: true }).extend(
+  { biz: z.array(z.any()) },
+);
 
 export const CreateUserSchema = UserEntitySchema.pick({
   mobile: true,
